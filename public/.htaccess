@@ -1,0 +1,41 @@
+# Configuração do Apache (hospedagem compartilhada da Hostinger).
+# Este arquivo precisa ficar na RAIZ do site (public_html). O Netlify o ignora.
+
+# 1) Força HTTPS.
+#    ATENÇÃO: só funciona depois que o SSL do domínio estiver ativo no hPanel.
+#    Ativar antes disso deixa o site inacessível.
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 2) Pasta sem barra final abre o index.html dela (/sobre vira /sobre/).
+#    Substitui a regra de /privacidade do netlify.toml.
+DirectoryIndex index.html
+DirectorySlash On
+
+# 3) Página de erro 404 do site, se existir 404.html na raiz.
+#    (O Astro gera 404.html quando há src/pages/404.astro.)
+ErrorDocument 404 /404.html
+
+# 4) Esconde arquivos que não devem ser públicos (.git, .env, etc.).
+<FilesMatch "^\.(?!well-known)">
+  Require all denied
+</FilesMatch>
+
+# 5) Cache: arquivos em /_astro/ têm hash no nome (mudou o conteúdo, mudou o
+#    nome), então podem ficar guardados por 1 ano. HTML sempre revalida.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# 6) Compressão de texto.
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml
+</IfModule>

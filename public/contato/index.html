@@ -23,10 +23,9 @@
 
   <p><strong>E-mail:</strong> <a href="mailto:contato@viurs.com.br">contato@viurs.com.br</a></p>
 
-  <form name="contato" method="POST" action="/obrigado" data-netlify="true" netlify-honeypot="bot-field" id="contact-form">
-    <input type="hidden" name="form-name" value="contato">
-    <p class="hidden">
-      <label>Não preencha este campo: <input name="bot-field"></label>
+  <form name="contato" method="POST" action="/contato/enviar.php" id="contact-form">
+    <p class="hidden" aria-hidden="true">
+      <label>Não preencha este campo: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
     </p>
 
     <label for="nome">Nome</label>
