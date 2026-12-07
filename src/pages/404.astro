@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Página não encontrada"
+  description="O endereço acessado não foi encontrado no ViuRS."
+  noindex={true}
+  hideAds={true}
+>
+  <section class="section">
+    <div class="container container--narrow text-center">
+      <div class="card not-found animate-in">
+        <span class="badge badge--outline">Erro 404</span>
+        <h1 class="not-found__title">Página não encontrada</h1>
+        <p class="not-found__text">
+          O link pode ter sido alterado ou removido. Continue navegando pelas principais seções do portal:
+        </p>
+        <div class="not-found__actions">
+          <a href="/" class="btn btn--primary">Voltar ao Início</a>
+          <a href="/noticias" class="btn btn--secondary">Ver Notícias</a>
+          <a href="/eventos" class="btn btn--ghost">Eventos</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding: var(--space-12) var(--space-8);
+  }
+
+  .not-found__title {
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .not-found__text {
+    max-width: 480px;
+    margin: 0 auto var(--space-6);
+    color: var(--color-text-secondary);
+  }
+
+  .not-found__actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+</style>

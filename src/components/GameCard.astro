@@ -1,0 +1,147 @@
+---
+interface Team {
+  name: string;
+  shortName: string;
+  logo: string;
+}
+
+interface Props {
+  teamA: Team;
+  teamB: Team;
+  time: string;
+  championship: string;
+  stadium: string;
+  city: string;
+  status: string;
+  scoreA: number | null;
+  scoreB: number | null;
+}
+
+const { teamA, teamB, time, championship, stadium, city, status, scoreA, scoreB } = Astro.props;
+
+const statusLabel: Record<string, string> = {
+  'ao-vivo': '🔴 Ao Vivo',
+  'hoje': '🟢 Hoje',
+  'encerrado': '✅ Encerrado',
+};
+
+const statusBadge: Record<string, string> = {
+  'ao-vivo': 'badge--live',
+  'hoje': 'badge--primary',
+  'encerrado': 'badge--outline',
+};
+---
+
+<article class="game-card card">
+  <div class="game-card__header">
+    <span class={`badge ${statusBadge[status] || 'badge--outline'}`}>
+      {statusLabel[status] || status}
+    </span>
+    <span class="game-card__championship">{championship}</span>
+  </div>
+
+  <div class="game-card__matchup">
+    <div class="game-card__team">
+      <span class="game-card__team-logo">{teamA.logo}</span>
+      <span class="game-card__team-name">{teamA.name}</span>
+      <span class="game-card__team-short">{teamA.shortName}</span>
+    </div>
+
+    <div class="game-card__score">
+      {scoreA !== null && scoreB !== null ? (
+        <span class="game-card__score-value">{scoreA} — {scoreB}</span>
+      ) : (
+        <span class="game-card__score-time">{time}</span>
+      )}
+    </div>
+
+    <div class="game-card__team">
+      <span class="game-card__team-logo">{teamB.logo}</span>
+      <span class="game-card__team-name">{teamB.name}</span>
+      <span class="game-card__team-short">{teamB.shortName}</span>
+    </div>
+  </div>
+
+  <div class="game-card__footer">
+    <span>🏟️ {stadium}</span>
+    <span>📍 {city}</span>
+  </div>
+</article>
+
+<style>
+  .game-card {
+    text-align: center;
+  }
+
+  .game-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-4);
+  }
+
+  .game-card__championship {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+
+  .game-card__matchup {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) 0;
+  }
+
+  .game-card__team {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    flex: 1;
+  }
+
+  .game-card__team-logo {
+    font-size: 2rem;
+  }
+
+  .game-card__team-name {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--text-sm);
+  }
+
+  .game-card__team-short {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .game-card__score {
+    min-width: 80px;
+  }
+
+  .game-card__score-value {
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
+    font-weight: 800;
+    color: var(--color-text);
+  }
+
+  .game-card__score-time {
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  .game-card__footer {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border-light);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+</style>

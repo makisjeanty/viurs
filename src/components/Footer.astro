@@ -1,0 +1,176 @@
+---
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a href="/" class="footer__logo">
+          <span>🟢</span>
+          <span class="footer__logo-text">Viu<strong>RS</strong></span>
+        </a>
+        <p class="footer__tagline">O Rio Grande em um só lugar.</p>
+        <p class="footer__description">
+          Portal regional com notícias, jogos, eventos, ofertas e comparação de preços do Rio Grande do Sul.
+        </p>
+      </div>
+
+      <div class="footer__nav">
+        <h4 class="footer__heading">Navegação</h4>
+        <ul class="footer__list">
+          <li><a href="/">Início</a></li>
+          <li><a href="/noticias">Notícias</a></li>
+          <li><a href="/jogos">Jogos de Hoje</a></li>
+          <li><a href="/grenal">Dupla Gre-Nal</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__nav">
+        <h4 class="footer__heading">Serviços</h4>
+        <ul class="footer__list">
+          <li><a href="/guias">Guias do RS</a></li>
+          <li><a href="/eventos">Eventos e Cultura</a></li>
+          <li><a href="/ofertas">Ofertas</a></li>
+          <li><a href="/precos">Comparar Preços</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__nav">
+        <h4 class="footer__heading">Sobre</h4>
+        <ul class="footer__list">
+          <li><a href="/sobre">Quem Somos</a></li>
+          <li><a href="/contato">Contato</a></li>
+          <li><a href="/anuncie">Anuncie no ViuRS</a></li>
+          <li><a href="/politica-de-privacidade">Política de Privacidade</a></li>
+          <li><a href="/termos-de-uso">Termos de Uso</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p class="footer__copy">
+        &copy; {currentYear} ViuRS. Feito com ❤️ no Rio Grande do Sul.
+      </p>
+      <p class="footer__tech">
+        Construído com <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--color-text);
+    color: var(--color-text-inverse);
+    padding: var(--space-16) 0 var(--space-8);
+    margin-top: var(--space-16);
+  }
+
+  .footer__grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: var(--space-10);
+    padding-bottom: var(--space-10);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .footer__logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    color: var(--color-text-inverse);
+    margin-bottom: var(--space-3);
+  }
+
+  .footer__logo strong {
+    color: var(--color-primary-light);
+  }
+
+  .footer__tagline {
+    font-family: var(--font-heading);
+    font-size: var(--text-lg);
+    font-weight: 600;
+    margin-bottom: var(--space-3);
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .footer__description {
+    font-size: var(--text-sm);
+    color: rgba(255, 255, 255, 0.6);
+    line-height: var(--leading-normal);
+    max-width: 300px;
+  }
+
+  .footer__heading {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--space-4);
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .footer__list li {
+    margin-bottom: var(--space-2);
+  }
+
+  .footer__list a {
+    font-size: var(--text-sm);
+    color: rgba(255, 255, 255, 0.6);
+    transition: color var(--transition-fast);
+  }
+
+  .footer__list a:hover {
+    color: var(--color-primary-light);
+  }
+
+  .footer__bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--space-8);
+  }
+
+  .footer__copy {
+    font-size: var(--text-sm);
+    color: rgba(255, 255, 255, 0.5);
+    margin-bottom: 0;
+  }
+
+  .footer__tech {
+    font-size: var(--text-xs);
+    color: rgba(255, 255, 255, 0.3);
+    margin-bottom: 0;
+  }
+
+  .footer__tech a {
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 768px) {
+    .footer__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-8);
+    }
+
+    .footer__brand {
+      grid-column: 1 / -1;
+    }
+
+    .footer__bottom {
+      flex-direction: column;
+      gap: var(--space-2);
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .footer__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

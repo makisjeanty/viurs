@@ -1,0 +1,297 @@
+---
+interface Props {
+  origem?: 'home' | 'guia' | 'noticia' | 'footer' | 'site';
+  compact?: boolean;
+}
+
+const { origem = 'site', compact = false } = Astro.props;
+const formId = `newsletter-form-${origem}-${compact ? 'compact' : 'full'}`;
+---
+
+<aside class={`newsletter-box card ${compact ? 'newsletter-box--compact' : ''}`} aria-label="Newsletter do ViuRS">
+  <div class="newsletter-box__copy">
+    <span class="newsletter-box__eyebrow">📬 Resumo do RS</span>
+    <h2 class="newsletter-box__title">Receba guias práticos e destaques do Rio Grande do Sul</h2>
+    <p class="newsletter-box__desc">
+      Alertas úteis sobre IPVA, utilidade pública, eventos e economia local direto no seu e-mail. Sem spam.
+    </p>
+  </div>
+
+  <form
+    id={formId}
+    class="newsletter-box__form"
+    action="/api/newsletter.php"
+    method="POST"
+    data-newsletter-form
+  >
+    <input type="hidden" name="origem" value={origem} />
+    <div class="newsletter-box__honeypot" aria-hidden="true">
+      <label for={`${formId}-gotcha`}>Não preencha</label>
+      <input type="text" id={`${formId}-gotcha`} name="_gotcha" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="newsletter-box__fields">
+      <div class="newsletter-box__field">
+        <label for={`${formId}-email`} class="sr-only">Seu e-mail</label>
+        <input
+          id={`${formId}-email`}
+          type="email"
+          name="email"
+          required
+          maxlength="160"
+          placeholder="Seu melhor e-mail"
+        />
+      </div>
+
+      <div class="newsletter-box__field">
+        <label for={`${formId}-cidade`} class="sr-only">Sua cidade no RS (opcional)</label>
+        <input
+          id={`${formId}-cidade`}
+          type="text"
+          name="cidade_rs"
+          maxlength="80"
+          placeholder="Sua cidade no RS (opcional)"
+        />
+      </div>
+
+      <button type="submit" class="btn btn--primary newsletter-box__submit">
+        Quero receber grátis
+      </button>
+    </div>
+
+    <label class="newsletter-box__consent">
+      <input type="checkbox" name="lgpd_consent" value="1" required />
+      <span>
+        Concordo em receber comunicações do ViuRS conforme a{' '}
+        <a href="/politica-de-privacidade">Política de Privacidade</a>.
+      </span>
+    </label>
+
+    <p class="newsletter-box__status" role="status" aria-live="polite" hidden></p>
+  </form>
+</aside>
+
+<script is:inline>
+  (function () {
+    if (window.__viursNewsletterBound) return;
+    window.__viursNewsletterBound = true;
+
+    document.addEventListener('submit', function (event) {
+      var form = event.target;
+      if (!form || !form.matches || !form.matches('[data-newsletter-form]')) return;
+
+      event.preventDefault();
+
+      var statusEl = form.querySelector('.newsletter-box__status');
+      var submitBtn = form.querySelector('.newsletter-box__submit');
+      var emailInput = form.querySelector('input[name="email"]');
+      var cityInput = form.querySelector('input[name="cidade_rs"]');
+      var originInput = form.querySelector('input[name="origem"]');
+      var consentInput = form.querySelector('input[name="lgpd_consent"]');
+      var gotchaInput = form.querySelector('input[name="_gotcha"]');
+
+      if (!statusEl || !submitBtn || !emailInput || !consentInput) return;
+
+      if (!consentInput.checked) {
+        statusEl.className = 'newsletter-box__status newsletter-box__status--error';
+        statusEl.textContent = 'Marque a caixa de consentimento para concluir sua inscrição.';
+        statusEl.hidden = false;
+        return;
+      }
+
+      var originalText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enviando...';
+      statusEl.hidden = true;
+
+      var payload = {
+        email: emailInput.value.trim(),
+        cidade_rs: cityInput ? cityInput.value.trim() : '',
+        origem: originInput ? originInput.value : 'site',
+        lgpd_consent: consentInput.checked,
+        _gotcha: gotchaInput ? gotchaInput.value : '',
+      };
+
+      fetch('/api/newsletter.php', {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      })
+        .then(function (res) {
+          return res.json().catch(function () {
+            return { ok: false, message: 'Resposta inesperada do servidor.' };
+          });
+        })
+        .then(function (data) {
+          if (data && data.ok) {
+            statusEl.className = 'newsletter-box__status newsletter-box__status--success';
+            statusEl.textContent = data.message || 'Inscrição confirmada!';
+            if (data.status === 'subscribed' || data.status === 'resubscribed') {
+              emailInput.value = '';
+              if (cityInput) cityInput.value = '';
+            }
+          } else {
+            statusEl.className = 'newsletter-box__status newsletter-box__status--error';
+            statusEl.textContent = (data && data.message) || 'Não foi possível concluir a inscrição.';
+          }
+          statusEl.hidden = false;
+        })
+        .catch(function () {
+          statusEl.className = 'newsletter-box__status newsletter-box__status--error';
+          statusEl.textContent = 'Erro de conexão. Tente novamente em instantes.';
+          statusEl.hidden = false;
+        })
+        .finally(function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+        });
+    });
+  })();
+</script>
+
+<style>
+  .newsletter-box {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: var(--space-8);
+    align-items: center;
+    padding: var(--space-8);
+    background:
+      linear-gradient(125deg, rgba(27, 107, 74, 0.06), rgba(212, 168, 67, 0.08)),
+      var(--color-card);
+    border-color: rgba(27, 107, 74, 0.24);
+  }
+
+  .newsletter-box--compact {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    margin-top: var(--space-8);
+  }
+
+  .newsletter-box__eyebrow {
+    display: inline-block;
+    font-size: var(--text-xs);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    margin-bottom: var(--space-2);
+  }
+
+  .newsletter-box__title {
+    font-size: clamp(var(--text-xl), 2.5vw, var(--text-2xl));
+    margin-bottom: var(--space-2);
+  }
+
+  .newsletter-box__desc {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    margin-bottom: 0;
+  }
+
+  .newsletter-box__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .newsletter-box__honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .newsletter-box__fields {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr auto;
+    gap: var(--space-3);
+  }
+
+  .newsletter-box--compact .newsletter-box__fields {
+    grid-template-columns: 1fr 1fr auto;
+  }
+
+  .newsletter-box__field input {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    font: inherit;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    background: white;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .newsletter-box__field input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  .newsletter-box__consent {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+
+  .newsletter-box__consent input {
+    margin-top: 2px;
+    accent-color: var(--color-primary);
+  }
+
+  .newsletter-box__consent a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    font-weight: 600;
+  }
+
+  .newsletter-box__status {
+    margin-bottom: 0;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .newsletter-box__status[hidden] {
+    display: none;
+  }
+
+  .newsletter-box__status--success {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid var(--color-live);
+    color: var(--color-primary-dark);
+  }
+
+  .newsletter-box__status--error {
+    background: rgba(230, 57, 70, 0.12);
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent-dark);
+  }
+
+  @media (max-width: 900px) {
+    .newsletter-box {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .newsletter-box {
+      padding: var(--space-6);
+    }
+
+    .newsletter-box__fields,
+    .newsletter-box--compact .newsletter-box__fields {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

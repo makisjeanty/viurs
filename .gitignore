@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+database/secrets.php
+data/
+*.bak
+*.old
+*.tmp
+.DS_Store
+Thumbs.db

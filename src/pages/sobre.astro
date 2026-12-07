@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+
+<BaseLayout
+  title="Quem Somos"
+  description="Conheça a missão, os critérios editoriais e o compromisso do ViuRS com a informação regional do Rio Grande do Sul."
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="section-header animate-in">
+        <span class="section-header__eyebrow">🟢 Institucional</span>
+        <h1 class="section-header__title">Sobre o {SITE_CONFIG.name}</h1>
+        <p class="section-header__subtitle">
+          Informação regional clara, utilidade pública e serviço prático para quem vive no Rio Grande do Sul.
+        </p>
+      </div>
+
+      <div class="card legal-prose animate-in animate-in--delay-1">
+        <h2>Nossa proposta</h2>
+        <p>
+          O <strong>ViuRS</strong> nasceu com o objetivo de reunir em um único lugar conteúdos úteis do dia a dia
+          gaúcho: cobertura regional, calendário cultural e de eventos, agenda esportiva com foco na dupla Gre-Nal
+          e nos clubes do estado, além de comparativos de preços e curadoria de ofertas.
+        </p>
+
+        <h2>Princípios editoriais</h2>
+        <ul>
+          <li><strong>Clareza e objetividade:</strong> textos diretos, sem sensacionalismo e focados no que impacta o cidadão.</li>
+          <li><strong>Fontes identificadas:</strong> matérias econômicas, climáticas e de infraestrutura citam os órgãos oficiais e institutos de pesquisa correspondentes.</li>
+          <li><strong>Transparência nas datas:</strong> guias, ofertas e tabelas de preços exibem o período de referência ou validade informado na coleta.</li>
+          <li><strong>Correção aberta:</strong> caso identifique qualquer dado desatualizado ou imprecisão, basta acionar nossa redação pela página de <a href="/contato">Contato</a>.</li>
+        </ul>
+
+        <h2>Sustentabilidade e publicidade</h2>
+        <p>
+          O acesso ao conteúdo do ViuRS é gratuito. Para manter a operação, a infraestrutura de hospedagem e a
+          produção editorial, o portal utiliza publicidade programática (Google AdSense) e patrocínios regionais
+          devidamente identificados como <em>Publicidade</em>. A veiculação de anúncios não interfere na linha
+          editorial nem nos critérios de comparação.
+        </p>
+
+        <h2>Contato editorial e comercial</h2>
+        <p>
+          Dúvidas, sugestões de pauta, solicitações sobre privacidade (LGPD) ou propostas comerciais podem ser
+          enviadas para <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a> ou pelo
+          nosso <a href="/contato">formulário oficial</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-prose {
+    padding: var(--space-8);
+    color: var(--color-text-secondary);
+    line-height: 1.75;
+  }
+
+  .legal-prose h2 {
+    font-size: var(--text-2xl);
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-3);
+  }
+
+  .legal-prose h2:first-child {
+    margin-top: 0;
+  }
+
+  .legal-prose ul {
+    list-style: disc;
+    padding-left: var(--space-6);
+    margin-bottom: var(--space-4);
+  }
+
+  .legal-prose li {
+    margin-bottom: var(--space-2);
+  }
+
+  .legal-prose a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    font-weight: 600;
+  }
+</style>

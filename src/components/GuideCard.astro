@@ -1,0 +1,130 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  category: string;
+  updatedAt: string;
+  slug: string;
+  featured?: boolean;
+  image?: string;
+}
+
+const { title, description, category, updatedAt, slug, featured = false, image } = Astro.props;
+
+const categoryColors: Record<string, string> = {
+  'Utilidade Pública': 'badge--primary',
+  'Economia & Impostos': 'badge--gold',
+  'Turismo no RS': 'badge--accent',
+  'Mobilidade': 'badge--outline',
+  'Esporte & Cultura': 'badge--primary',
+};
+
+const badgeClass = categoryColors[category] || 'badge--outline';
+
+const formattedDate = new Date(updatedAt + 'T12:00:00').toLocaleDateString('pt-BR', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+});
+---
+
+<article class="guide-card card">
+  {image && (
+    <a href={`/guias/${slug}`} class="guide-card__media" tabindex="-1" aria-hidden="true">
+      <img
+        src={image}
+        alt={title}
+        class="guide-card__image"
+        loading="lazy"
+        width="600"
+        height="338"
+      />
+    </a>
+  )}
+  <div class="guide-card__body">
+    <div class="guide-card__top">
+      <span class={`badge ${badgeClass}`}>{category}</span>
+      {featured && <span class="badge badge--gold">Destaque</span>}
+    </div>
+    <h3 class="card__title guide-card__title">
+      <a href={`/guias/${slug}`}>{title}</a>
+    </h3>
+    <p class="card__description guide-card__desc">{description}</p>
+    <div class="guide-card__footer">
+      <time datetime={updatedAt} class="text-sm text-muted">Atualizado em {formattedDate}</time>
+      <a href={`/guias/${slug}`} class="guide-card__cta">Ler guia completo →</a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .guide-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+    height: 100%;
+  }
+
+  .guide-card__media {
+    display: block;
+    width: 100%;
+    height: 180px;
+    overflow: hidden;
+    background: var(--color-border-light);
+  }
+
+  .guide-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .guide-card__body {
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    flex: 1;
+  }
+
+  .guide-card__top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .guide-card__title a {
+    transition: color var(--transition-fast);
+  }
+
+  .guide-card__title a:hover {
+    color: var(--color-primary);
+  }
+
+  .guide-card__desc {
+    flex: 1;
+  }
+
+  .guide-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+    padding-top: var(--space-3);
+    margin-top: var(--space-2);
+    border-top: 1px solid var(--color-border-light);
+  }
+
+  .guide-card__cta {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  .guide-card__cta:hover {
+    text-decoration: underline;
+  }
+</style>

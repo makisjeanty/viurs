@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+
+<BaseLayout
+  title="Política de Privacidade"
+  description="Saiba como o ViuRS trata dados pessoais, cookies, Google Analytics e Google AdSense em conformidade com a LGPD."
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="section-header animate-in">
+        <span class="section-header__eyebrow">🔒 Privacidade e LGPD</span>
+        <h1 class="section-header__title">Política de Privacidade</h1>
+        <p class="section-header__subtitle">
+          Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).
+        </p>
+      </div>
+
+      <div class="card legal-prose animate-in animate-in--delay-1">
+        <p class="text-sm text-muted">Última atualização: dezembro de 2026.</p>
+
+        <h2>1. Controlador e informações gerais</h2>
+        <p>
+          Esta Política de Privacidade descreve como o portal <strong>{SITE_CONFIG.name}</strong> ({SITE_CONFIG.url})
+          coleta, utiliza e protege informações durante a sua navegação ou ao entrar em contato conosco pelo e-mail{' '}
+          <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>.
+        </p>
+
+        <h2>2. Dados coletados</h2>
+        <ul>
+          <li>
+            <strong>Dados fornecidos voluntariamente:</strong> nome, endereço de e-mail, assunto e mensagem enviados
+            por meio da página de <a href="/contato">Contato</a>, bem como endereço de e-mail e cidade opcional
+            informados nos formulários de newsletter, armazenados em banco de dados privado no servidor do portal
+            juntamente com a data de consentimento e um hash criptográfico do endereço IP (para prevenção a spam e
+            abusos). Você pode solicitar a exclusão ou o cancelamento da inscrição a qualquer momento.
+          </li>
+          <li>
+            <strong>Dados de navegação e registro de servidor:</strong> endereço IP, tipo de navegador, páginas
+            acessadas e data/hora de acesso, utilizados para segurança, prevenção a abusos e estabilidade técnica.
+          </li>
+          <li>
+            <strong>Preferência de consentimento:</strong> armazenada localmente no seu navegador (<code>localStorage</code>)
+            sob a chave <code>viurs_cookie_consent</code> para registrar sua escolha sobre cookies.
+          </li>
+        </ul>
+
+        <h2>3. Cookies, Google AdSense e Publicidade</h2>
+        <p>
+          O {SITE_CONFIG.name} exibe ou poderá exibir anúncios fornecidos pelo <strong>Google AdSense</strong> e
+          parceiros de tecnologia publicitária certificados.
+        </p>
+        <ul>
+          <li>
+            Fornecedores terceiros, incluindo o Google, utilizam cookies (como o cookie DoubleClick) para veicular
+            anúncios com base em visitas anteriores a este site ou a outros sites na internet.
+          </li>
+          <li>
+            O uso de cookies de publicidade permite que o Google e seus parceiros exibam anúncios mais relevantes
+            para você.
+          </li>
+          <li>
+            Você pode desativar a publicidade personalizada a qualquer momento acessando as{' '}
+            <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">
+              Configurações de anúncios do Google
+            </a>{' '}
+            ou consultar{' '}
+            <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">
+              Como o Google utiliza os dados quando você usa sites ou apps de parceiros
+            </a>.
+          </li>
+        </ul>
+
+        <h2>4. Google Analytics e Medição de Audiência</h2>
+        <p>
+          Quando habilitado e mediante o seu consentimento no banner de cookies, utilizamos o Google Analytics 4 (GA4)
+          para compreender métricas agregadas de leitura (páginas mais acessadas, tempo de permanência e origem de tráfego)
+          sem vender seus dados pessoais.
+        </p>
+
+        <h2>5. Gerenciamento de consentimento e seus direitos (LGPD)</h2>
+        <p>
+          Como titular de dados pessoais, você tem direito a confirmar a existência de tratamento, acessar, corrigir,
+          solicitar a eliminação ou revogar o consentimento a qualquer momento. Você também pode limpar os cookies e o
+          armazenamento local nas configurações do seu navegador ou clicar abaixo para redefinir sua preferência neste dispositivo:
+        </p>
+        <p>
+          <button type="button" id="reset-cookie-consent" class="btn btn--secondary">
+            Redefinir preferência de cookies
+          </button>
+          <span id="reset-consent-status" class="text-sm text-muted" style="margin-left: 0.75rem;"></span>
+        </p>
+
+        <h2>6. Contato do Encarregado (DPO)</h2>
+        <p>
+          Para exercer seus direitos sob a LGPD ou esclarecer dúvidas sobre esta política, escreva para{' '}
+          <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var btn = document.getElementById('reset-cookie-consent');
+    var status = document.getElementById('reset-consent-status');
+    if (!btn) return;
+
+    btn.addEventListener('click', function () {
+      try {
+        window.localStorage.removeItem('viurs_cookie_consent');
+      } catch (_) {}
+      var banner = document.getElementById('cookie-banner');
+      if (banner) banner.hidden = false;
+      if (status) status.textContent = 'Preferência limpa. Selecione sua opção no banner abaixo.';
+    });
+  })();
+</script>
+
+<style>
+  .legal-prose {
+    padding: var(--space-8);
+    color: var(--color-text-secondary);
+    line-height: 1.75;
+  }
+
+  .legal-prose h2 {
+    font-size: var(--text-xl);
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-3);
+  }
+
+  .legal-prose ul {
+    list-style: disc;
+    padding-left: var(--space-6);
+    margin-bottom: var(--space-4);
+  }
+
+  .legal-prose li {
+    margin-bottom: var(--space-2);
+  }
+
+  .legal-prose a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    font-weight: 600;
+  }
+
+  .legal-prose code {
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
+  }
+</style>

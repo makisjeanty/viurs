@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+
+<BaseLayout
+  title="Anuncie no ViuRS"
+  description="Divulgue sua marca, comércio ou evento para leitores do Rio Grande do Sul no ViuRS."
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="section-header animate-in">
+        <span class="section-header__eyebrow">📣 Mídia Kit Regional</span>
+        <h1 class="section-header__title">Anuncie no {SITE_CONFIG.name}</h1>
+        <p class="section-header__subtitle">
+          Conecte seu negócio a leitores interessados em notícias, futebol gaúcho, agenda cultural e economia no RS.
+        </p>
+      </div>
+
+      <div class="grid grid--2 mb-8 animate-in animate-in--delay-1">
+        <article class="card">
+          <h2 class="ad-plan__title">Espaços de Display</h2>
+          <p class="text-sm">
+            Posicionamento nativo integrado ao layout (topo de página, entre seções e dentro de matérias) sem
+            pop-ups intrusivos, mantendo leitura rápida no celular e no desktop.
+          </p>
+        </article>
+
+        <article class="card">
+          <h2 class="ad-plan__title">Patrocínio de Seção</h2>
+          <p class="text-sm">
+            Destaque exclusivo para sua empresa nas áreas de <strong>Jogos / Dupla Gre-Nal</strong>,{' '}
+            <strong>Eventos</strong>, <strong>Ofertas</strong> ou <strong>Comparação de Preços</strong>.
+          </p>
+        </article>
+      </div>
+
+      <div class="card card--flat animate-in animate-in--delay-2">
+        <h2 class="ad-plan__title">Como anunciar</h2>
+        <p>
+          Para consultar disponibilidade, formatos e valores para campanhas regionais no Rio Grande do Sul,
+          entre em contato diretamente com nossa equipe comercial:
+        </p>
+        <div class="flex flex-wrap gap-4 mt-4">
+          <a href="/contato" class="btn btn--primary">Solicitar contato comercial</a>
+          <a href={`mailto:${SITE_CONFIG.contactEmail}?subject=Anunciar%20no%20ViuRS`} class="btn btn--secondary">
+            {SITE_CONFIG.contactEmail}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ad-plan__title {
+    font-size: var(--text-xl);
+    margin-bottom: var(--space-3);
+  }
+</style>

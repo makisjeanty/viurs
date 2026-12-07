@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EventCard from '../components/EventCard.astro';
+import { SITE_CONFIG } from '../config/site';
+
+import eventosData from '../data/eventos.json';
+
+const tipos = ['Todos', ...new Set(eventosData.map(e => e.tipo))];
+
+const eventosSorted = [...eventosData].sort(
+  (a, b) => new Date(a.data).getTime() - new Date(b.data).getTime()
+);
+
+const eventosJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Eventos e Cultura no Rio Grande do Sul',
+  itemListElement: eventosSorted.map((evento, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    item: {
+      '@type': 'Event',
+      name: evento.nome,
+      startDate: evento.data,
+      ...(evento.dataFim ? { endDate: evento.dataFim } : {}),
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      location: {
+        '@type': 'Place',
+        name: evento.local,
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: evento.cidade,
+          addressRegion: 'RS',
+          addressCountry: 'BR',
+        },
+      },
+      description: evento.descricao,
+      url: `${SITE_CONFIG.url}/eventos`,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title="Eventos e Cultura"
+  description="Agenda cultural do Rio Grande do Sul — feiras, festivais, shows, exposições e tradições gaúchas."
+  jsonLd={eventosJsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <div class="section-header animate-in">
+        <span class="section-header__eyebrow">🎭 Cultura</span>
+        <h1 class="section-header__title">Eventos e Cultura</h1>
+        <p class="section-header__subtitle">Feiras, festivais, shows e exposições no Rio Grande do Sul.</p>
+      </div>
+
+      <!-- Filter pills -->
+      <div class="filter-pills animate-in animate-in--delay-1">
+        {tipos.map(tipo => (
+          <button
+            class={`filter-pill ${tipo === 'Todos' ? 'filter-pill--active' : ''}`}
+            data-tipo={tipo}
+          >
+            {tipo}
+          </button>
+        ))}
+      </div>
+
+      <!-- Events list -->
+      <div class="events-list" id="events-list">
+        {eventosSorted.map((evento, i) => (
+          <div class={`animate-in animate-in--delay-${Math.min(i + 1, 5)}`} data-tipo={evento.tipo}>
+            <EventCard
+              nome={evento.nome}
+              tipo={evento.tipo}
+              data={evento.data}
+              dataFim={evento.dataFim}
+              horario={evento.horario}
+              local={evento.local}
+              cidade={evento.cidade}
+              descricao={evento.descricao}
+            />
+          </div>
+        ))}
+      </div>
+
+      <aside class="card card--flat events-note mt-8">
+        <p class="text-sm" style="margin-bottom: var(--space-3);">
+          <strong>Aviso editorial:</strong> datas, horários e eventuais ingressos estão sujeitos a alterações pelos
+          organizadores e prefeituras locais. Confirme sempre a programação vigente nos canais oficiais de cada município antes de viajar.
+        </p>
+        <div class="flex flex-wrap gap-3 text-sm">
+          <a href="/guias/serra-gaucha-gramado-canela-guia-pratico" class="events-note__link">Guia Serra Gaúcha →</a>
+          <a href="/guias/vale-dos-vinhedos-bento-goncalves-guia" class="events-note__link">Guia Vale dos Vinhedos →</a>
+          <a href="/guias/litoral-norte-rs-praias-freeway-guia" class="events-note__link">Guia Litoral Norte →</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const pills = document.querySelectorAll('.filter-pill');
+  const cards = document.querySelectorAll('#events-list > div');
+
+  pills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      pills.forEach(p => p.classList.remove('filter-pill--active'));
+      pill.classList.add('filter-pill--active');
+
+      const tipo = pill.getAttribute('data-tipo');
+
+      cards.forEach(card => {
+        if (tipo === 'Todos' || card.getAttribute('data-tipo') === tipo) {
+          (card as HTMLElement).style.display = '';
+        } else {
+          (card as HTMLElement).style.display = 'none';
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .events-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-8);
+  }
+
+  .filter-pill {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 100px;
+    transition: all var(--transition-fast);
+    cursor: pointer;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .filter-pill--active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+  }
+
+  .events-note {
+    background: rgba(27, 107, 74, 0.04);
+    border-color: rgba(27, 107, 74, 0.2);
+  }
+
+  .events-note__link {
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+</style>

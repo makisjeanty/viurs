@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+
+<BaseLayout
+  title="Termos de Uso"
+  description="Termos e condições de uso do portal ViuRS."
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="section-header animate-in">
+        <span class="section-header__eyebrow">📜 Termos</span>
+        <h1 class="section-header__title">Termos de Uso</h1>
+        <p class="section-header__subtitle">
+          Regras gerais de navegação, propriedade intelectual e responsabilidade informativa do {SITE_CONFIG.name}.
+        </p>
+      </div>
+
+      <div class="card legal-prose animate-in animate-in--delay-1">
+        <p class="text-sm text-muted">Última atualização: dezembro de 2026.</p>
+
+        <h2>1. Aceitação</h2>
+        <p>
+          Ao acessar e utilizar o portal <strong>{SITE_CONFIG.name}</strong> ({SITE_CONFIG.url}), você concorda com
+          os presentes Termos de Uso e com nossa <a href="/politica-de-privacidade">Política de Privacidade</a>.
+        </p>
+
+        <h2>2. Caráter informativo do conteúdo</h2>
+        <ul>
+          <li>
+            <strong>Ofertas e comparação de preços:</strong> os valores exibidos em <code>/ofertas</code> e{' '}
+            <code>/precos</code> possuem caráter estritamente informativo e referem-se à data de levantamento indicada.
+            Preços, estoques e condições de pagamento podem variar por unidade, cidade ou término de campanha promocional.
+          </li>
+          <li>
+            <strong>Agenda de jogos e eventos:</strong> horários, locais e ingressos estão sujeitos a alterações por
+            parte dos organizadores, federações esportivas ou casas de espetáculo.
+          </li>
+        </ul>
+
+        <h2>3. Propriedade intelectual</h2>
+        <p>
+          Os textos editoriais, identidade visual, layout e organização de dados produzidos pelo {SITE_CONFIG.name} são
+          protegidos por direitos autorais. É permitida a citação de trechos curtos com crédito e link direto para a
+          página original. Marcas de terceiros eventualmente mencionadas pertencem aos respectivos titulares.
+        </p>
+
+        <h2>4. Links externos e publicidade</h2>
+        <p>
+          O portal pode conter links para sites externos e anúncios veiculados por redes como o Google AdSense ou
+          patrocinadores locais. Não nos responsabilizamos pelo conteúdo, políticas ou ofertas praticadas em domínios
+          de terceiros.
+        </p>
+
+        <h2>5. Alterações e contato</h2>
+        <p>
+          Estes termos podem ser atualizados periodicamente para refletir melhorias no portal ou adequações legais.
+          Em caso de dúvidas, entre em contato pelo e-mail{' '}
+          <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-prose {
+    padding: var(--space-8);
+    color: var(--color-text-secondary);
+    line-height: 1.75;
+  }
+
+  .legal-prose h2 {
+    font-size: var(--text-xl);
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-3);
+  }
+
+  .legal-prose ul {
+    list-style: disc;
+    padding-left: var(--space-6);
+    margin-bottom: var(--space-4);
+  }
+
+  .legal-prose li {
+    margin-bottom: var(--space-2);
+  }
+
+  .legal-prose a {
+    color: var(--color-primary);
+    text-decoration: underline;
+    font-weight: 600;
+  }
+
+  .legal-prose code {
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-light);
+  }
+</style>

@@ -1,0 +1,81 @@
+---
+interface Produto {
+  nome: string;
+  categoria: string;
+  precos: Record<string, number>;
+}
+
+interface Props {
+  produtos: Produto[];
+  mercados: string[];
+  categoriaAtiva?: string;
+}
+
+const { produtos, mercados, categoriaAtiva } = Astro.props;
+
+const filtered = categoriaAtiva
+  ? produtos.filter(p => p.categoria === categoriaAtiva)
+  : produtos;
+
+function getMinPrice(precos: Record<string, number>): number {
+  return Math.min(...Object.values(precos));
+}
+---
+
+<div class="table-wrapper">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Produto</th>
+        {mercados.map(m => <th>{m}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {filtered.map(produto => {
+        const minPrice = getMinPrice(produto.precos);
+        return (
+          <tr>
+            <td>
+              <div class="price-table__product">
+                <span class="price-table__name">{produto.nome}</span>
+                <span class="price-table__category">{produto.categoria}</span>
+              </div>
+            </td>
+            {mercados.map(mercado => {
+              const preco = produto.precos[mercado];
+              const isBest = preco === minPrice;
+              return (
+                <td class={isBest ? 'table__best' : ''}>
+                  R$ {preco.toFixed(2)}
+                  {isBest && <span class="price-table__best-icon"> ★</span>}
+                </td>
+              );
+            })}
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .price-table__product {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .price-table__name {
+    font-weight: 600;
+    font-size: var(--text-sm);
+  }
+
+  .price-table__category {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .price-table__best-icon {
+    color: var(--color-gold);
+  }
+</style>

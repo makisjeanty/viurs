@@ -1,0 +1,106 @@
+---
+interface Props {
+  title: string;
+  summary: string;
+  date: string;
+  category: string;
+  slug: string;
+  image?: string;
+}
+
+const { title, summary, date, category, slug, image } = Astro.props;
+
+const categoryColors: Record<string, string> = {
+  'Política': 'badge--primary',
+  'Economia': 'badge--gold',
+  'Clima': 'badge--outline',
+  'Enchentes': 'badge--accent',
+  'Comunidade': 'badge--primary',
+  'Tecnologia': 'badge--gold',
+};
+
+const badgeClass = categoryColors[category] || 'badge--outline';
+
+const formattedDate = new Date(date + 'T12:00:00').toLocaleDateString('pt-BR', {
+  day: 'numeric',
+  month: 'short',
+});
+---
+
+<article class="news-card card">
+  {image ? (
+    <a href={`/noticias/${slug}`} class="news-card__media" tabindex="-1" aria-hidden="true">
+      <img
+        src={image}
+        alt={title}
+        class="news-card__image"
+        loading="lazy"
+        width="600"
+        height="338"
+      />
+    </a>
+  ) : (
+    <a href={`/noticias/${slug}`} class="news-card__image-placeholder" tabindex="-1" aria-hidden="true">
+      <span class="news-card__icon">📰</span>
+    </a>
+  )}
+  <div class="news-card__content">
+    <div class="card__meta">
+      <span class={`badge ${badgeClass}`}>{category}</span>
+      <time datetime={date}>{formattedDate}</time>
+    </div>
+    <h3 class="card__title">
+      <a href={`/noticias/${slug}`}>{title}</a>
+    </h3>
+    <p class="card__description">{summary}</p>
+  </div>
+</article>
+
+<style>
+  .news-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .news-card__media {
+    display: block;
+    width: 100%;
+    height: 180px;
+    overflow: hidden;
+    background: var(--color-border-light);
+  }
+
+  .news-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .news-card__image-placeholder {
+    width: 100%;
+    height: 180px;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .news-card__icon {
+    font-size: 3rem;
+    opacity: 0.6;
+  }
+
+  .news-card__content {
+    padding: var(--space-5);
+  }
+
+  .news-card__content .card__title a {
+    transition: color var(--transition-fast);
+  }
+
+  .news-card__content .card__title a:hover {
+    color: var(--color-primary);
+  }
+</style>

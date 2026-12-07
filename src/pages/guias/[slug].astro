@@ -1,0 +1,491 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import NewsletterBox from '../../components/NewsletterBox.astro';
+import { SITE_CONFIG } from '../../config/site';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const guias = await getCollection('guias');
+  return guias.map(guia => ({
+    params: { slug: guia.id },
+    props: { guia },
+  }));
+}
+
+const { guia } = Astro.props;
+const { Content, headings } = await render(guia);
+
+const tocHeadings = headings.filter(h => h.depth === 2);
+
+const outrosGuias = (await getCollection('guias'))
+  .filter(g => g.id !== guia.id)
+  .sort((a, b) => {
+    if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+    return new Date(b.data.updatedAt).getTime() - new Date(a.data.updatedAt).getTime();
+  })
+  .slice(0, 3);
+
+const wordCount = (guia.body || '').trim().split(/\s+/).filter(Boolean).length;
+const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
+
+const formattedDate = new Date(guia.data.updatedAt + 'T12:00:00').toLocaleDateString('pt-BR', {
+  day: '2-digit',
+  month: 'long',
+  year: 'numeric',
+});
+
+const guideUrl = `${SITE_CONFIG.url}/guias/${guia.id}`;
+const guideImage = guia.data.image
+  ? new URL(guia.data.image, SITE_CONFIG.url).toString()
+  : new URL('/og-image.jpg', SITE_CONFIG.url).toString();
+
+const schemas: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guia.data.title,
+    description: guia.data.description,
+    datePublished: guia.data.updatedAt,
+    dateModified: guia.data.updatedAt,
+    inLanguage: 'pt-BR',
+    mainEntityOfPage: guideUrl,
+    image: [guideImage],
+    author: {
+      '@type': 'Organization',
+      name: guia.data.author,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_CONFIG.name,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_CONFIG.url}/favicon.svg`,
+      },
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Início',
+        item: SITE_CONFIG.url,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Guias do RS',
+        item: `${SITE_CONFIG.url}/guias`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: guia.data.title,
+        item: guideUrl,
+      },
+    ],
+  },
+];
+
+if (guia.data.faq && guia.data.faq.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: guia.data.faq.map(item => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={guia.data.title}
+  description={guia.data.description}
+  ogImage={guia.data.image || '/og-image.jpg'}
+  ogType="article"
+  publishedTime={guia.data.updatedAt}
+  author={guia.data.author}
+  jsonLd={schemas}
+>
+  <article class="section">
+    <div class="container container--narrow">
+      <nav class="guide-breadcrumb" aria-label="Caminho de navegação">
+        <a href="/">Início</a>
+        <span aria-hidden="true">/</span>
+        <a href="/guias">Guias do RS</a>
+        <span aria-hidden="true">/</span>
+        <span>{guia.data.category}</span>
+      </nav>
+
+      <header class="guide-header">
+        <span class="badge badge--primary">{guia.data.category}</span>
+        <h1 class="guide-header__title">{guia.data.title}</h1>
+        <p class="guide-header__summary">{guia.data.description}</p>
+
+        <div class="guide-header__meta">
+          <span>Por <strong>{guia.data.author}</strong></span>
+          <span aria-hidden="true">•</span>
+          <time datetime={guia.data.updatedAt}>Atualizado em {formattedDate}</time>
+          <span aria-hidden="true">•</span>
+          <span>{readingTimeMinutes} min de leitura</span>
+        </div>
+      </header>
+
+      {guia.data.image && (
+        <figure class="guide-cover">
+          <img
+            src={guia.data.image}
+            alt={guia.data.title}
+            width="1200"
+            height="675"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </figure>
+      )}
+
+      {tocHeadings.length >= 2 && (
+        <nav class="card card--flat guide-toc" aria-label="Neste guia">
+          <h2 class="guide-toc__title">Neste guia</h2>
+          <ol class="guide-toc__list">
+            {tocHeadings.map(heading => (
+              <li>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      <div class="article-prose">
+        <Content />
+      </div>
+
+      <AdSlot
+        format="in-article"
+        slotId={SITE_CONFIG.adsenseSlots.article}
+        title="Anuncie junto aos guias de utilidade pública do RS"
+      />
+
+      {guia.data.faq && guia.data.faq.length > 0 && (
+        <section class="guide-faq" aria-labelledby="faq-heading">
+          <h2 id="faq-heading" class="guide-section-title">Perguntas frequentes</h2>
+          <div class="guide-faq__list">
+            {guia.data.faq.map(item => (
+              <details class="card card--flat guide-faq__item">
+                <summary class="guide-faq__question">{item.question}</summary>
+                <p class="guide-faq__answer">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {guia.data.officialSources && guia.data.officialSources.length > 0 && (
+        <aside class="card card--flat guide-sources" aria-labelledby="sources-heading">
+          <h2 id="sources-heading" class="guide-sources__title">Fontes oficiais e canais de consulta</h2>
+          <p class="text-sm text-muted">
+            Confira sempre os prazos, tarifas e eventuais atualizações normativas diretamente nos canais oficiais abaixo:
+          </p>
+          <ul class="guide-sources__list">
+            {guia.data.officialSources.map(source => (
+              <li>
+                <a href={source.url} target="_blank" rel="noopener noreferrer">
+                  {source.label} ↗
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+
+      <NewsletterBox origem="guia" compact={true} />
+
+      <footer class="guide-footer">
+        <a href="/guias" class="btn btn--secondary">← Ver todos os guias do RS</a>
+      </footer>
+    </div>
+  </article>
+
+  {outrosGuias.length > 0 && (
+    <section class="section section--compact related-guides" aria-labelledby="related-guides-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-header__eyebrow">🧭 Continue lendo</span>
+          <h2 class="section-header__title" id="related-guides-heading">Outros guias do RS</h2>
+        </div>
+        <div class="grid grid--3">
+          {outrosGuias.map(item => (
+            <GuideCard
+              title={item.data.title}
+              description={item.data.description}
+              category={item.data.category}
+              updatedAt={item.data.updatedAt}
+              slug={item.id}
+              featured={item.data.featured}
+              image={item.data.image}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .guide-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-6);
+  }
+
+  .guide-breadcrumb a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  .guide-header {
+    padding-bottom: var(--space-6);
+    margin-bottom: var(--space-8);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .guide-header__title {
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-4);
+    font-size: clamp(var(--text-2xl), 4vw, var(--text-4xl));
+    line-height: var(--leading-tight);
+  }
+
+  .guide-header__summary {
+    font-size: var(--text-lg);
+    color: var(--color-text-secondary);
+    line-height: var(--leading-normal);
+    margin-bottom: var(--space-5);
+  }
+
+  .guide-header__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .guide-cover {
+    margin-bottom: var(--space-8);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+  }
+
+  .guide-cover img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+
+  .guide-toc {
+    margin-bottom: var(--space-8);
+    padding: var(--space-5) var(--space-6);
+    background: rgba(255, 255, 255, 0.85);
+  }
+
+  .guide-toc__title {
+    font-size: var(--text-base);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-primary);
+    margin-bottom: var(--space-3);
+  }
+
+  .guide-toc__list {
+    list-style: decimal;
+    padding-left: var(--space-5);
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .guide-toc__list a {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+
+  .guide-toc__list a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  .article-prose {
+    font-size: var(--text-lg);
+    color: var(--color-text-secondary);
+    line-height: 1.75;
+  }
+
+  .article-prose :global(h2) {
+    font-size: var(--text-2xl);
+    margin-top: var(--space-10);
+    margin-bottom: var(--space-4);
+    scroll-margin-top: 84px;
+  }
+
+  .article-prose :global(h3) {
+    font-size: var(--text-xl);
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-3);
+    scroll-margin-top: 84px;
+  }
+
+  .article-prose :global(p) {
+    margin-bottom: var(--space-5);
+  }
+
+  .article-prose :global(ul),
+  .article-prose :global(ol) {
+    margin-bottom: var(--space-5);
+    padding-left: var(--space-6);
+  }
+
+  .article-prose :global(ul) {
+    list-style: disc;
+  }
+
+  .article-prose :global(ol) {
+    list-style: decimal;
+  }
+
+  .article-prose :global(li) {
+    margin-bottom: var(--space-2);
+  }
+
+  .article-prose :global(blockquote) {
+    margin: var(--space-6) 0;
+    padding: var(--space-4) var(--space-6);
+    border-left: 4px solid var(--color-primary);
+    background: rgba(27, 107, 74, 0.05);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    font-style: italic;
+    color: var(--color-text);
+  }
+
+  .article-prose :global(a) {
+    color: var(--color-primary);
+    text-decoration: underline;
+    font-weight: 600;
+  }
+
+  .article-prose :global(table) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: var(--space-6) 0;
+    font-size: var(--text-sm);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .article-prose :global(th),
+  .article-prose :global(td) {
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    border-bottom: 1px solid var(--color-border-light);
+    white-space: nowrap;
+  }
+
+  .article-prose :global(th) {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  .guide-section-title {
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-4);
+  }
+
+  .guide-faq {
+    margin-top: var(--space-10);
+  }
+
+  .guide-faq__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .guide-faq__item {
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .guide-faq__question {
+    font-family: var(--font-heading);
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--color-text);
+    cursor: pointer;
+    list-style-position: inside;
+  }
+
+  .guide-faq__answer {
+    margin-top: var(--space-3);
+    margin-bottom: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    line-height: var(--leading-normal);
+  }
+
+  .guide-sources {
+    margin-top: var(--space-8);
+    padding: var(--space-6);
+    background: rgba(27, 107, 74, 0.04);
+    border-color: rgba(27, 107, 74, 0.2);
+  }
+
+  .guide-sources__title {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-2);
+  }
+
+  .guide-sources__list {
+    list-style: disc;
+    padding-left: var(--space-5);
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  .guide-sources__list a {
+    color: var(--color-primary);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    text-decoration: underline;
+  }
+
+  .guide-footer {
+    margin-top: var(--space-10);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .related-guides {
+    background: rgba(255, 255, 255, 0.72);
+    border-top: 1px solid var(--color-border-light);
+  }
+</style>

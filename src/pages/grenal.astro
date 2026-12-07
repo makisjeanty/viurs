@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GrenalScoreboard from '../components/GrenalScoreboard.astro';
+
+import grenalData from '../data/grenal.json';
+---
+
+<BaseLayout
+  title="Dupla Gre-Nal"
+  description="Estatísticas, histórico e últimos confrontos do clássico Gre-Nal — Grêmio x Internacional."
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="section-header animate-in text-center">
+        <span class="section-header__eyebrow">🏟️ Clássico Gaúcho</span>
+        <h1 class="section-header__title">Dupla Gre-Nal</h1>
+        <p class="section-header__subtitle" style="margin: 0 auto;">
+          O maior clássico do futebol brasileiro em números. Acompanhe as estatísticas e o histórico completo.
+        </p>
+      </div>
+
+      <div class="animate-in animate-in--delay-2">
+        <GrenalScoreboard
+          totalJogos={grenalData.totalJogos}
+          vitoriasGremio={grenalData.vitoriasGremio}
+          vitoriasInter={grenalData.vitoriasInter}
+          empates={grenalData.empates}
+          golsGremio={grenalData.golsGremio}
+          golsInter={grenalData.golsInter}
+          ultimosJogos={grenalData.ultimosJogos}
+        />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

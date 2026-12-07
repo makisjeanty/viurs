@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GuideCard from '../components/GuideCard.astro';
+import { SITE_CONFIG } from '../config/site';
+import { getCollection } from 'astro:content';
+
+const guias = (await getCollection('guias')).sort((a, b) => {
+  if (a.data.featured !== b.data.featured) {
+    return a.data.featured ? -1 : 1;
+  }
+  return new Date(b.data.updatedAt).getTime() - new Date(a.data.updatedAt).getTime();
+});
+
+const categories = ['Todos', ...new Set(guias.map(g => g.data.category))];
+
+const guiasJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Guias do RS — Utilidade Pública, Impostos, Mobilidade e Turismo',
+  description:
+    'Guias práticos e completos para quem mora, trabalha ou viaja pelo Rio Grande do Sul.',
+  url: `${SITE_CONFIG.url}/guias`,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: guias.map((guia, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: `${SITE_CONFIG.url}/guias/${guia.id}`,
+      name: guia.data.title,
+    })),
+  },
+};
+---
+
+<BaseLayout
+  title="Guias do RS"
+  description="Guias práticos de utilidade pública, impostos, mobilidade, turismo e serviços no Rio Grande do Sul."
+  jsonLd={guiasJsonLd}
+>
+  <section class="section">
+    <div class="container">
+      <div class="section-header animate-in">
+        <span class="section-header__eyebrow">🧭 Guias do RS</span>
+        <h1 class="section-header__title">Utilidade Pública e Serviço no Rio Grande do Sul</h1>
+        <p class="section-header__subtitle">
+          Passo a passo prático sobre impostos estaduais, transporte, rodovias, alertas climáticos e roteiros pelo estado.
+        </p>
+      </div>
+
+      <div class="card card--flat guides-note mb-8 animate-in animate-in--delay-1">
+        <p class="text-sm" style="margin-bottom: 0;">
+          <strong>Transparência editorial:</strong> todos os guias do ViuRS citam links diretos para os órgãos
+          oficiais (SEFAZ-RS, Detran-RS, Defesa Civil, DAER e prefeituras) para que você confira tarifas, prazos e
+          regras vigentes antes de qualquer pagamento ou deslocamento.
+        </p>
+      </div>
+
+      <div class="filter-pills animate-in animate-in--delay-1">
+        {categories.map(cat => (
+          <button
+            type="button"
+            class={`filter-pill ${cat === 'Todos' ? 'filter-pill--active' : ''}`}
+            data-guide-category={cat}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div class="grid grid--3" id="guides-grid">
+        {guias.map((guia, i) => (
+          <div
+            class={`animate-in animate-in--delay-${Math.min(i + 2, 5)}`}
+            data-guide-category={guia.data.category}
+          >
+            <GuideCard
+              title={guia.data.title}
+              description={guia.data.description}
+              category={guia.data.category}
+              updatedAt={guia.data.updatedAt}
+              slug={guia.id}
+              featured={guia.data.featured}
+              image={guia.data.image}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var pills = document.querySelectorAll('[data-guide-category].filter-pill');
+    var cards = document.querySelectorAll('#guides-grid > div');
+
+    pills.forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        pills.forEach(function (p) { p.classList.remove('filter-pill--active'); });
+        pill.classList.add('filter-pill--active');
+
+        var category = pill.getAttribute('data-guide-category');
+        cards.forEach(function (card) {
+          if (category === 'Todos' || card.getAttribute('data-guide-category') === category) {
+            card.style.display = '';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .guides-note {
+    background: rgba(27, 107, 74, 0.05);
+    border-color: rgba(27, 107, 74, 0.2);
+    color: var(--color-text-secondary);
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-8);
+  }
+
+  .filter-pill {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 100px;
+    transition: all var(--transition-fast);
+    cursor: pointer;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .filter-pill--active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+  }
+</style>

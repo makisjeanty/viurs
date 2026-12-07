@@ -1,0 +1,114 @@
+---
+interface Props {
+  produto: string;
+  categoria: string;
+  mercado: string;
+  preco: number;
+  precoOriginal: number;
+  desconto: number;
+  validade: string;
+  destaque: boolean;
+}
+
+const { produto, categoria, mercado, preco, precoOriginal, desconto, validade, destaque } = Astro.props;
+
+const validadeFormatada = new Date(validade + 'T12:00:00').toLocaleDateString('pt-BR', {
+  day: 'numeric',
+  month: 'short',
+});
+
+const mercadoColors: Record<string, string> = {
+  'Zaffari': '#1B6B4A',
+  'Nacional': '#D40000',
+  'Big': '#0A2F6B',
+  'Carrefour': '#004E98',
+};
+
+const mercadoColor = mercadoColors[mercado] || 'var(--color-primary)';
+---
+
+<article class={`offer-card card ${destaque ? 'offer-card--destaque' : ''}`}>
+  <div class="offer-card__discount-badge">
+    <span>-{desconto}%</span>
+  </div>
+
+  <div class="offer-card__store" style={`--store-color: ${mercadoColor}`}>
+    {mercado}
+  </div>
+
+  <div class="offer-card__product">
+    <span class="offer-card__category">{categoria}</span>
+    <h3 class="offer-card__name">{produto}</h3>
+  </div>
+
+  <div class="offer-card__pricing">
+    <span class="price price--original">R$ {precoOriginal.toFixed(2)}</span>
+    <span class="price price--current">R$ {preco.toFixed(2)}</span>
+  </div>
+
+  <div class="offer-card__validity">
+    Referência até {validadeFormatada}
+  </div>
+</article>
+
+<style>
+  .offer-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    overflow: hidden;
+  }
+
+  .offer-card--destaque {
+    border-color: var(--color-gold);
+  }
+
+  .offer-card__discount-badge {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    background: var(--color-accent);
+    color: white;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: var(--text-sm);
+    padding: var(--space-1) var(--space-3);
+    border-radius: 100px;
+  }
+
+  .offer-card__store {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--text-sm);
+    color: var(--store-color, var(--color-primary));
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .offer-card__category {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .offer-card__name {
+    font-size: var(--text-base);
+    font-weight: 600;
+    margin-top: var(--space-1);
+  }
+
+  .offer-card__pricing {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .offer-card__validity {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border-light);
+  }
+</style>

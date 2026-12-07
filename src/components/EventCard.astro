@@ -1,0 +1,111 @@
+---
+interface Props {
+  nome: string;
+  tipo: string;
+  data: string;
+  dataFim: string | null;
+  horario: string;
+  local: string;
+  cidade: string;
+  descricao: string;
+}
+
+const { nome, tipo, data, dataFim, horario, local, cidade, descricao } = Astro.props;
+
+const typeIcons: Record<string, string> = {
+  'Feira': '📚',
+  'Festival': '🎬',
+  'Tradição': '🐴',
+  'Show': '🎵',
+  'Exposição': '🎨',
+};
+
+const icon = typeIcons[tipo] || '📅';
+
+const startDate = new Date(data + 'T12:00:00').toLocaleDateString('pt-BR', {
+  day: 'numeric',
+  month: 'short',
+});
+
+const endDate = dataFim
+  ? new Date(dataFim + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })
+  : null;
+---
+
+<article class="event-card card">
+  <div class="event-card__date-badge">
+    <span class="event-card__icon">{icon}</span>
+    <span class="event-card__date">{startDate}</span>
+    {endDate && <span class="event-card__date-end">a {endDate}</span>}
+  </div>
+
+  <div class="event-card__content">
+    <div class="card__meta">
+      <span class="badge badge--outline">{tipo}</span>
+      <span>📍 {cidade}</span>
+    </div>
+    <h3 class="card__title">{nome}</h3>
+    <p class="card__description">{descricao}</p>
+    <div class="event-card__details">
+      <span>🕐 {horario}</span>
+      <span>📍 {local}</span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .event-card {
+    display: flex;
+    gap: var(--space-5);
+    align-items: flex-start;
+  }
+
+  .event-card__date-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 70px;
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .event-card__icon {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-1);
+  }
+
+  .event-card__date {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: var(--text-sm);
+    color: var(--color-primary);
+  }
+
+  .event-card__date-end {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .event-card__details {
+    display: flex;
+    gap: var(--space-4);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    margin-top: var(--space-3);
+  }
+
+  @media (max-width: 640px) {
+    .event-card {
+      flex-direction: column;
+    }
+
+    .event-card__date-badge {
+      flex-direction: row;
+      gap: var(--space-2);
+      width: 100%;
+    }
+  }
+</style>

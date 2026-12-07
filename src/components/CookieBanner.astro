@@ -1,0 +1,141 @@
+---
+---
+
+<aside
+  id="cookie-banner"
+  class="cookie-banner"
+  role="dialog"
+  aria-live="polite"
+  aria-label="Preferências de cookies e privacidade"
+  hidden
+>
+  <div class="container cookie-banner__inner">
+    <p class="cookie-banner__text">
+      Usamos cookies essenciais para o funcionamento do portal e cookies de medição e publicidade
+      (Google Analytics e Google AdSense) para manter o conteúdo gratuito. Leia nossa{' '}
+      <a href="/politica-de-privacidade" class="cookie-banner__link">Política de Privacidade</a>.
+    </p>
+    <div class="cookie-banner__actions">
+      <button type="button" class="btn btn--ghost cookie-banner__btn" data-consent-action="denied">
+        Apenas essenciais
+      </button>
+      <button type="button" class="btn btn--primary cookie-banner__btn" data-consent-action="granted">
+        Aceitar cookies
+      </button>
+    </div>
+  </div>
+</aside>
+
+<script is:inline>
+  (function () {
+    var STORAGE_KEY = 'viurs_cookie_consent';
+    var banner = document.getElementById('cookie-banner');
+    if (!banner) return;
+
+    function applyConsent(choice) {
+      var granted = choice === 'granted';
+      if (typeof window.gtag === 'function') {
+        window.gtag('consent', 'update', {
+          ad_storage: granted ? 'granted' : 'denied',
+          ad_user_data: granted ? 'granted' : 'denied',
+          ad_personalization: granted ? 'granted' : 'denied',
+          analytics_storage: granted ? 'granted' : 'denied',
+        });
+      }
+    }
+
+    var saved = null;
+    try {
+      saved = window.localStorage.getItem(STORAGE_KEY);
+    } catch (_) {}
+
+    if (saved === 'granted' || saved === 'denied') {
+      banner.hidden = true;
+      return;
+    }
+
+    banner.hidden = false;
+
+    var buttons = banner.querySelectorAll('[data-consent-action]');
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var action = btn.getAttribute('data-consent-action');
+        var value = action === 'granted' ? 'granted' : 'denied';
+        try {
+          window.localStorage.setItem(STORAGE_KEY, value);
+        } catch (_) {}
+        applyConsent(value);
+        banner.hidden = true;
+      });
+    });
+  })();
+</script>
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 200;
+    background: rgba(26, 26, 46, 0.97);
+    color: var(--color-text-inverse);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: var(--shadow-lg);
+    padding: var(--space-4) 0;
+  }
+
+  .cookie-banner[hidden] {
+    display: none;
+  }
+
+  .cookie-banner__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .cookie-banner__text {
+    font-size: var(--text-sm);
+    color: rgba(248, 245, 240, 0.88);
+    margin-bottom: 0;
+    line-height: var(--leading-normal);
+  }
+
+  .cookie-banner__link {
+    color: var(--color-gold-light);
+    text-decoration: underline;
+    font-weight: 600;
+  }
+
+  .cookie-banner__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  .cookie-banner .btn--ghost {
+    color: rgba(248, 245, 240, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .cookie-banner .btn--ghost:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+  }
+
+  @media (max-width: 768px) {
+    .cookie-banner__inner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-4);
+    }
+
+    .cookie-banner__actions {
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+  }
+</style>

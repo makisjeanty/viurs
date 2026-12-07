@@ -1,0 +1,183 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PriceTable from '../components/PriceTable.astro';
+
+import precosData from '../data/precos.json';
+
+const { categorias, mercados, produtos } = precosData;
+---
+
+<BaseLayout
+  title="Comparação de Preços"
+  description="Compare preços de produtos básicos entre os principais supermercados do Rio Grande do Sul."
+>
+  <section class="section">
+    <div class="container">
+      <div class="section-header animate-in">
+        <span class="section-header__eyebrow">📊 Preços</span>
+        <h1 class="section-header__title">Comparação de Preços</h1>
+        <p class="section-header__subtitle">
+          Encontre o melhor preço para cada produto. A estrela ★ indica o menor preço disponível.
+        </p>
+      </div>
+
+      <!-- Category filter -->
+      <div class="filter-pills animate-in animate-in--delay-1">
+        <button class="filter-pill filter-pill--active" data-cat="Todas">Todas</button>
+        {categorias.map(cat => (
+          <button class="filter-pill" data-cat={cat}>{cat}</button>
+        ))}
+      </div>
+
+      <!-- Tables por categoria -->
+      <div class="prices-tables animate-in animate-in--delay-2">
+        {categorias.map(cat => {
+          const produtosCat = produtos.filter(p => p.categoria === cat);
+          return (
+            <div class="prices-category" data-cat-section={cat}>
+              <h2 class="prices-category__title">
+                {cat === 'Carnes' && '🥩'}
+                {cat === 'Laticínios' && '🧀'}
+                {cat === 'Bebidas' && '🍺'}
+                {cat === 'Hortifruti' && '🥬'}
+                {cat}
+              </h2>
+              <PriceTable produtos={produtosCat} mercados={mercados} />
+            </div>
+          );
+        })}
+      </div>
+
+      <!-- Legend -->
+      <div class="prices-legend mt-8 animate-in animate-in--delay-3">
+        <div class="prices-legend__item">
+          <span class="prices-legend__star">★</span>
+          <span>Menor preço encontrado</span>
+        </div>
+        <div class="prices-legend__item">
+          <span class="prices-legend__note">ℹ️</span>
+          <span>Referência editorial: Dezembro 2026. Valores sujeitos a variação por loja — consulte preços em tempo real no aplicativo Menor Preço Nota Gaúcha.</span>
+        </div>
+      </div>
+
+      <aside class="card card--flat prices-guide mt-8">
+        <h2 class="prices-guide__title">Como economizar nas compras no RS</h2>
+        <p class="text-sm" style="margin-bottom: var(--space-3);">
+          Além da comparação entre grandes redes, você pode consultar valores reais registrados em notas fiscais próximas
+          pelo aplicativo oficial da SEFAZ-RS e acompanhar a metodologia da cesta básica de Porto Alegre.
+        </p>
+        <div class="flex flex-wrap gap-3 text-sm">
+          <a href="/guias/cesta-basica-porto-alegre-como-acompanhar-economizar" class="prices-guide__link">Guia da Cesta Básica em POA →</a>
+          <a href="/guias/menor-preco-nota-gaucha-economizar-mercado" class="prices-guide__link">Guia Menor Preço Nota Gaúcha →</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const pills = document.querySelectorAll('.filter-pill');
+  const sections = document.querySelectorAll('.prices-category');
+
+  pills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      pills.forEach(p => p.classList.remove('filter-pill--active'));
+      pill.classList.add('filter-pill--active');
+
+      const cat = pill.getAttribute('data-cat');
+
+      sections.forEach(section => {
+        if (cat === 'Todas' || section.getAttribute('data-cat-section') === cat) {
+          (section as HTMLElement).style.display = '';
+        } else {
+          (section as HTMLElement).style.display = 'none';
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .prices-tables {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+  }
+
+  .prices-category__title {
+    font-size: var(--text-xl);
+    margin-bottom: var(--space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .prices-legend {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--color-card);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+  }
+
+  .prices-legend__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .prices-legend__star {
+    color: var(--color-gold);
+    font-size: var(--text-lg);
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-8);
+  }
+
+  .filter-pill {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 100px;
+    transition: all var(--transition-fast);
+    cursor: pointer;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .filter-pill--active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+  }
+
+  .prices-guide {
+    background: rgba(27, 107, 74, 0.04);
+    border-color: rgba(27, 107, 74, 0.2);
+  }
+
+  .prices-guide__title {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-2);
+  }
+
+  .prices-guide__link {
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+</style>

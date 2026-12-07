@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OfferCard from '../components/OfferCard.astro';
+
+import ofertasData from '../data/ofertas.json';
+
+const mercados = ['Todos', ...new Set(ofertasData.map(o => o.mercado))];
+
+const ofertasDestaque = ofertasData.filter(o => o.destaque);
+const ofertasResto = ofertasData.filter(o => !o.destaque);
+---
+
+<BaseLayout
+  title="Ofertas de Mercados"
+  description="As melhores ofertas e promoções dos supermercados do Rio Grande do Sul — Zaffari, Nacional, Big e Carrefour."
+>
+  <section class="section">
+    <div class="container">
+      <div class="section-header animate-in">
+        <span class="section-header__eyebrow">🏷️ Ofertas</span>
+        <h1 class="section-header__title">Ofertas de Mercados</h1>
+        <p class="section-header__subtitle">As melhores promoções dos supermercados gaúchos, selecionadas por curadoria editorial — verifique sempre a validade em loja.</p>
+      </div>
+
+      <!-- Filter pills -->
+      <div class="filter-pills animate-in animate-in--delay-1">
+        {mercados.map(m => (
+          <button
+            class={`filter-pill ${m === 'Todos' ? 'filter-pill--active' : ''}`}
+            data-mercado={m}
+          >
+            {m}
+          </button>
+        ))}
+      </div>
+
+      <!-- Destaques -->
+      <h2 class="offers-section-title animate-in animate-in--delay-2">
+        <span class="badge badge--gold">⭐ Destaques</span>
+      </h2>
+      <div class="grid grid--3 mb-8" id="offers-grid-destaque">
+        {ofertasDestaque.map((oferta, i) => (
+          <div class={`animate-in animate-in--delay-${Math.min(i + 2, 5)}`} data-mercado={oferta.mercado}>
+            <OfferCard
+              produto={oferta.produto}
+              categoria={oferta.categoria}
+              mercado={oferta.mercado}
+              preco={oferta.preco}
+              precoOriginal={oferta.precoOriginal}
+              desconto={oferta.desconto}
+              validade={oferta.validade}
+              destaque={oferta.destaque}
+            />
+          </div>
+        ))}
+      </div>
+
+      <!-- Outras Ofertas -->
+      {ofertasResto.length > 0 && (
+        <>
+          <h2 class="offers-section-title">
+            <span class="badge badge--outline">Mais Ofertas</span>
+          </h2>
+          <div class="grid grid--3" id="offers-grid-mais">
+            {ofertasResto.map((oferta, i) => (
+              <div data-mercado={oferta.mercado}>
+                <OfferCard
+                  produto={oferta.produto}
+                  categoria={oferta.categoria}
+                  mercado={oferta.mercado}
+                  preco={oferta.preco}
+                  precoOriginal={oferta.precoOriginal}
+                  desconto={oferta.desconto}
+                  validade={oferta.validade}
+                  destaque={oferta.destaque}
+                />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      <aside class="card card--flat offers-note mt-8">
+        <p class="text-sm" style="margin-bottom: var(--space-3);">
+          <strong>Transparência ao consumidor:</strong> os preços exibidos são referências editoriais de pesquisa e podem
+          variar por cidade, loja ou disponibilidade de estoque. Para consultar preços recentes por código de barras na sua região,
+          utilize o sistema oficial da SEFAZ-RS.
+        </p>
+        <div class="flex flex-wrap gap-3 text-sm">
+          <a href="/guias/menor-preco-nota-gaucha-economizar-mercado" class="offers-note__link">Como usar o Menor Preço Nota Gaúcha →</a>
+          <a href="/precos" class="offers-note__link">Comparar cesta básica →</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const pills = document.querySelectorAll('.filter-pill');
+  const allCards = document.querySelectorAll('#offers-grid-destaque > div, #offers-grid-mais > div');
+
+  pills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      pills.forEach(p => p.classList.remove('filter-pill--active'));
+      pill.classList.add('filter-pill--active');
+
+      const mercado = pill.getAttribute('data-mercado');
+
+      allCards.forEach(card => {
+        if (mercado === 'Todos' || card.getAttribute('data-mercado') === mercado) {
+          (card as HTMLElement).style.display = '';
+        } else {
+          (card as HTMLElement).style.display = 'none';
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+  .offers-section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-xl);
+    margin-bottom: var(--space-6);
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-8);
+  }
+
+  .filter-pill {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: 100px;
+    transition: all var(--transition-fast);
+    cursor: pointer;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .filter-pill--active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+  }
+
+  .offers-note {
+    background: rgba(27, 107, 74, 0.04);
+    border-color: rgba(27, 107, 74, 0.2);
+  }
+
+  .offers-note__link {
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+</style>

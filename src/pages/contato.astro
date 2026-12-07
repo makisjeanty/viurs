@@ -1,0 +1,244 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_CONFIG } from '../config/site';
+---
+
+<BaseLayout
+  title="Contato"
+  description="Entre em contato com a equipe do ViuRS para pautas, correções, dúvidas de privacidade ou publicidade."
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="section-header animate-in">
+        <span class="section-header__eyebrow">✉️ Atendimento</span>
+        <h1 class="section-header__title">Fale com o {SITE_CONFIG.name}</h1>
+        <p class="section-header__subtitle">
+          Envie sugestões de pauta, correções editoriais, dúvidas sobre privacidade ou solicitações comerciais.
+        </p>
+      </div>
+
+      <div id="contact-feedback" class="contact-alert" role="status" aria-live="polite" hidden></div>
+
+      <div class="contact-grid animate-in animate-in--delay-1">
+        <form action="/api/contato.php" method="POST" class="card contact-form">
+          <div class="contact-form__honeypot" aria-hidden="true">
+            <label for="gotcha">Não preencha este campo</label>
+            <input type="text" id="gotcha" name="_gotcha" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="form-field">
+            <label for="nome">Seu nome</label>
+            <input
+              type="text"
+              id="nome"
+              name="nome"
+              required
+              minlength="2"
+              maxlength="120"
+              placeholder="Ex.: Maria Silva"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="email">Seu e-mail</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              maxlength="160"
+              placeholder="voce@exemplo.com.br"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="assunto">Assunto</label>
+            <select id="assunto" name="assunto" required>
+              <option value="Sugestão de pauta ou evento">Sugestão de pauta ou evento</option>
+              <option value="Correção editorial">Correção editorial</option>
+              <option value="Publicidade e parcerias">Publicidade e parcerias</option>
+              <option value="Privacidade e LGPD">Privacidade e LGPD</option>
+              <option value="Outros assuntos">Outros assuntos</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="mensagem">Mensagem</label>
+            <textarea
+              id="mensagem"
+              name="mensagem"
+              rows="5"
+              required
+              minlength="10"
+              maxlength="5000"
+              placeholder="Descreva sua solicitação com o máximo de detalhes possível..."
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn btn--primary">Enviar mensagem</button>
+        </form>
+
+        <aside class="card card--flat contact-info">
+          <h2>Canais diretos</h2>
+          <p class="text-sm">
+            Prefere enviar diretamente pelo seu cliente de e-mail? Use o endereço oficial abaixo:
+          </p>
+          <p class="contact-info__email">
+            <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>
+          </p>
+          <hr class="contact-info__divider" />
+          <h3>Links úteis</h3>
+          <ul class="contact-info__links">
+            <li><a href="/anuncie">Mídia Kit e Publicidade</a></li>
+            <li><a href="/sobre">Princípios Editoriais</a></li>
+            <li><a href="/politica-de-privacidade">Política de Privacidade (LGPD)</a></li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var box = document.getElementById('contact-feedback');
+    if (!box) return;
+
+    if (params.get('enviado') === '1') {
+      box.className = 'contact-alert contact-alert--success';
+      box.textContent = 'Mensagem enviada com sucesso! Responderemos assim que possível.';
+      box.hidden = false;
+    } else if (params.get('erro') === 'limite') {
+      box.className = 'contact-alert contact-alert--error';
+      box.textContent = 'Muitas tentativas em sequência. Aguarde alguns minutos e tente novamente.';
+      box.hidden = false;
+    } else if (params.get('erro') === '1') {
+      box.className = 'contact-alert contact-alert--error';
+      box.textContent = 'Não foi possível enviar a mensagem. Verifique os campos ou escreva diretamente para nosso e-mail.';
+      box.hidden = false;
+    }
+  })();
+</script>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .contact-form__honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .form-field label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    font: inherit;
+    font-size: var(--text-base);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: border-color var(--transition-fast);
+  }
+
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    background: white;
+  }
+
+  .contact-info h2,
+  .contact-info h3 {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-3);
+  }
+
+  .contact-info__email a {
+    color: var(--color-primary);
+    font-weight: 700;
+    word-break: break-word;
+    text-decoration: underline;
+  }
+
+  .contact-info__divider {
+    border: 0;
+    border-top: 1px solid var(--color-border-light);
+    margin: var(--space-5) 0;
+  }
+
+  .contact-info__links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .contact-info__links a {
+    color: var(--color-text-secondary);
+    text-decoration: underline;
+  }
+
+  .contact-info__links a:hover {
+    color: var(--color-primary);
+  }
+
+  .contact-alert {
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-6);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .contact-alert[hidden] {
+    display: none;
+  }
+
+  .contact-alert--success {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid var(--color-live);
+    color: var(--color-primary-dark);
+  }
+
+  .contact-alert--error {
+    background: rgba(230, 57, 70, 0.12);
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent-dark);
+  }
+
+  @media (max-width: 768px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

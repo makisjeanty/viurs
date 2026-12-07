@@ -1,0 +1,176 @@
+---
+import { SITE_CONFIG } from '../config/site';
+
+interface Props {
+  format?: 'leaderboard' | 'inline' | 'in-article' | 'sidebar';
+  slotId?: string;
+  label?: string;
+  title?: string;
+  showPlaceholder?: boolean;
+}
+
+const {
+  format = 'inline',
+  slotId = '',
+  label = 'Publicidade',
+  title = 'Sua marca em destaque para todo o Rio Grande do Sul',
+  showPlaceholder,
+} = Astro.props;
+
+const resolvedSlotId = slotId.trim();
+const isAdSenseActive = Boolean(SITE_CONFIG.adsenseClient && resolvedSlotId);
+const shouldRenderPlaceholder =
+  !SITE_CONFIG.adsenseClient && (showPlaceholder ?? SITE_CONFIG.showAdPlaceholders);
+const isInArticle = format === 'in-article';
+---
+
+{isAdSenseActive ? (
+  <aside
+    class={`ad-slot-live ad-slot-live--${format}`}
+    aria-label={label}
+    data-ad-slot={format}
+  >
+    <span class="ad-slot-live__label">{label}</span>
+    <ins
+      class="adsbygoogle"
+      style={isInArticle ? 'display:block; text-align:center;' : 'display:block;'}
+      data-ad-client={SITE_CONFIG.adsenseClient}
+      data-ad-slot={resolvedSlotId}
+      data-ad-layout={isInArticle ? 'in-article' : undefined}
+      data-ad-format={isInArticle ? 'fluid' : 'auto'}
+      data-full-width-responsive={!isInArticle ? 'true' : undefined}
+    ></ins>
+    <script is:inline>
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </aside>
+) : shouldRenderPlaceholder ? (
+  <aside
+    class={`ad-slot ad-slot--${format}`}
+    aria-label={label}
+    data-ad-slot={format}
+  >
+    <div class="ad-slot__copy">
+      <span class="ad-slot__label">{label}</span>
+      <strong class="ad-slot__title">{title}</strong>
+    </div>
+    <a href="/anuncie" class="ad-slot__availability">Anuncie aqui →</a>
+  </aside>
+) : null}
+
+<style>
+  .ad-slot-live {
+    width: 100%;
+    padding: var(--space-3);
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .ad-slot-live--leaderboard {
+    min-height: 112px;
+  }
+
+  .ad-slot-live--inline,
+  .ad-slot-live--in-article {
+    min-height: 140px;
+    margin-block: var(--space-6);
+  }
+
+  .ad-slot-live--sidebar {
+    min-height: 280px;
+  }
+
+  .ad-slot-live__label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .ad-slot {
+    min-height: 132px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding: var(--space-6) var(--space-8);
+    color: var(--color-text-secondary);
+    background:
+      linear-gradient(120deg, rgba(27, 107, 74, 0.05), rgba(212, 168, 67, 0.09)),
+      repeating-linear-gradient(-45deg, transparent 0 10px, rgba(27, 107, 74, 0.025) 10px 11px);
+    border: 1px dashed var(--color-border);
+    border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
+    border-radius: var(--radius-lg);
+  }
+
+  .ad-slot--leaderboard {
+    min-height: 104px;
+    padding-block: var(--space-5);
+  }
+
+  .ad-slot--in-article {
+    margin-block: var(--space-6);
+  }
+
+  .ad-slot--sidebar {
+    min-height: 280px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+
+  .ad-slot__copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-width: 620px;
+  }
+
+  .ad-slot__label {
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+
+  .ad-slot__title {
+    font-family: var(--font-heading);
+    font-size: clamp(var(--text-base), 2vw, var(--text-xl));
+    line-height: var(--leading-snug);
+    color: var(--color-text);
+  }
+
+  .ad-slot__availability {
+    flex: none;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-primary-dark);
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(27, 107, 74, 0.22);
+    border-radius: 100px;
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+  }
+
+  .ad-slot__availability:hover {
+    background: white;
+    border-color: var(--color-primary);
+  }
+
+  @media (max-width: 640px) {
+    .ad-slot {
+      min-height: 150px;
+      align-items: flex-start;
+      flex-direction: column;
+      justify-content: center;
+      padding: var(--space-5);
+    }
+  }
+</style>

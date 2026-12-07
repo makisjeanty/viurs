@@ -1,0 +1,334 @@
+---
+interface UltimoJogo {
+  data: string;
+  campeonato: string;
+  estadio: string;
+  gremio: number;
+  inter: number;
+  destaque: string;
+}
+
+interface Props {
+  totalJogos: number;
+  vitoriasGremio: number;
+  vitoriasInter: number;
+  empates: number;
+  golsGremio: number;
+  golsInter: number;
+  ultimosJogos: UltimoJogo[];
+}
+
+const { totalJogos, vitoriasGremio, vitoriasInter, empates, golsGremio, golsInter, ultimosJogos } = Astro.props;
+
+const gremioPerc = Math.round((vitoriasGremio / totalJogos) * 100);
+const interPerc = Math.round((vitoriasInter / totalJogos) * 100);
+const empatePerc = Math.round((empates / totalJogos) * 100);
+---
+
+<div class="grenal">
+  <!-- Scoreboard Principal -->
+  <div class="grenal__scoreboard">
+    <div class="grenal__side grenal__side--gremio">
+      <span class="grenal__team-badge">🔵</span>
+      <h3 class="grenal__team-name">Grêmio</h3>
+      <span class="grenal__wins">{vitoriasGremio}</span>
+      <span class="grenal__wins-label">vitórias</span>
+    </div>
+
+    <div class="grenal__center">
+      <span class="grenal__total">{totalJogos}</span>
+      <span class="grenal__total-label">jogos</span>
+      <div class="grenal__draws">
+        <span>{empates} empates</span>
+      </div>
+    </div>
+
+    <div class="grenal__side grenal__side--inter">
+      <span class="grenal__team-badge">🔴</span>
+      <h3 class="grenal__team-name">Inter</h3>
+      <span class="grenal__wins">{vitoriasInter}</span>
+      <span class="grenal__wins-label">vitórias</span>
+    </div>
+  </div>
+
+  <!-- Barra de Proporção -->
+  <div class="grenal__bar">
+    <div class="grenal__bar-gremio" style={`width: ${gremioPerc}%`}>
+      <span>{gremioPerc}%</span>
+    </div>
+    <div class="grenal__bar-empate" style={`width: ${empatePerc}%`}>
+      <span>{empatePerc}%</span>
+    </div>
+    <div class="grenal__bar-inter" style={`width: ${interPerc}%`}>
+      <span>{interPerc}%</span>
+    </div>
+  </div>
+
+  <!-- Estatísticas de Gols -->
+  <div class="grenal__stats">
+    <div class="grenal__stat">
+      <span class="grenal__stat-value" style="color: var(--color-gremio)">{golsGremio}</span>
+      <span class="grenal__stat-label">Gols do Grêmio</span>
+    </div>
+    <div class="grenal__stat">
+      <span class="grenal__stat-value" style="color: var(--color-inter)">{golsInter}</span>
+      <span class="grenal__stat-label">Gols do Inter</span>
+    </div>
+  </div>
+
+  <!-- Últimos Confrontos -->
+  <div class="grenal__history">
+    <h4 class="grenal__history-title">Últimos Confrontos</h4>
+    {ultimosJogos.map(jogo => {
+      const date = new Date(jogo.data + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' });
+      return (
+        <div class="grenal__match">
+          <div class="grenal__match-info">
+            <span class="grenal__match-date">{date}</span>
+            <span class="grenal__match-comp">{jogo.campeonato}</span>
+          </div>
+          <div class="grenal__match-score">
+            <span class={jogo.gremio > jogo.inter ? 'grenal__match-winner' : ''}>{jogo.gremio}</span>
+            <span class="grenal__match-x">×</span>
+            <span class={jogo.inter > jogo.gremio ? 'grenal__match-winner' : ''}>{jogo.inter}</span>
+          </div>
+          <div class="grenal__match-detail">{jogo.destaque}</div>
+        </div>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  .grenal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  /* Scoreboard */
+  .grenal__scoreboard {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    padding: var(--space-8);
+    background: var(--color-card);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-border);
+  }
+
+  .grenal__side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    flex: 1;
+  }
+
+  .grenal__team-badge {
+    font-size: 3rem;
+  }
+
+  .grenal__team-name {
+    font-size: var(--text-xl);
+    margin: 0;
+  }
+
+  .grenal__side--gremio .grenal__team-name { color: var(--color-gremio); }
+  .grenal__side--inter .grenal__team-name { color: var(--color-inter); }
+
+  .grenal__wins {
+    font-family: var(--font-heading);
+    font-size: var(--text-5xl);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .grenal__side--gremio .grenal__wins { color: var(--color-gremio); }
+  .grenal__side--inter .grenal__wins { color: var(--color-inter); }
+
+  .grenal__wins-label {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .grenal__center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 0 var(--space-6);
+  }
+
+  .grenal__total {
+    font-family: var(--font-heading);
+    font-size: var(--text-3xl);
+    font-weight: 800;
+    color: var(--color-text-muted);
+  }
+
+  .grenal__total-label {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+  }
+
+  .grenal__draws {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin-top: var(--space-2);
+  }
+
+  /* Proportion bar */
+  .grenal__bar {
+    display: flex;
+    height: 32px;
+    border-radius: 100px;
+    overflow: hidden;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: white;
+  }
+
+  .grenal__bar-gremio {
+    background: var(--color-gremio);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .grenal__bar-empate {
+    background: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .grenal__bar-inter {
+    background: var(--color-inter);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Stats */
+  .grenal__stats {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-16);
+  }
+
+  .grenal__stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .grenal__stat-value {
+    font-family: var(--font-heading);
+    font-size: var(--text-3xl);
+    font-weight: 800;
+  }
+
+  .grenal__stat-label {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* History */
+  .grenal__history {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+  }
+
+  .grenal__history-title {
+    font-size: var(--text-lg);
+    margin-bottom: var(--space-4);
+  }
+
+  .grenal__match {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  .grenal__match:last-child {
+    border-bottom: none;
+  }
+
+  .grenal__match-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .grenal__match-date {
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .grenal__match-comp {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .grenal__match-score {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: 800;
+    min-width: 80px;
+    justify-content: center;
+  }
+
+  .grenal__match-x {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .grenal__match-winner {
+    color: var(--color-primary);
+  }
+
+  .grenal__match-detail {
+    flex: 1;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    text-align: right;
+  }
+
+  @media (max-width: 640px) {
+    .grenal__scoreboard {
+      flex-direction: column;
+      gap: var(--space-4);
+      padding: var(--space-6);
+    }
+
+    .grenal__center {
+      padding: var(--space-4) 0;
+      border-top: 1px solid var(--color-border-light);
+      border-bottom: 1px solid var(--color-border-light);
+      width: 100%;
+    }
+
+    .grenal__match {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .grenal__match-detail {
+      text-align: center;
+    }
+  }
+</style>

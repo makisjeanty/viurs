@@ -1,0 +1,21 @@
+---
+interface Props {
+  title: string;
+  subtitle?: string;
+  icon?: string;
+}
+
+const { title, subtitle, icon } = Astro.props;
+---
+
+<div class="section-header">
+  {icon && <span class="section-header__eyebrow">{icon} {title.toUpperCase()}</span>}
+  <h2 class="section-header__title">{!icon && title}</h2>
+  {subtitle && <p class="section-header__subtitle">{subtitle}</p>}
+</div>
+
+<style>
+  .section-header__title:empty {
+    display: none;
+  }
+</style>
