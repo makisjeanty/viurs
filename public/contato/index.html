@@ -23,7 +23,7 @@
 
   <p><strong>E-mail:</strong> <a href="mailto:contato@viurs.com.br">contato@viurs.com.br</a></p>
 
-  <form name="contato" method="POST" action="/obrigado" data-netlify="true" netlify-honeypot="bot-field">
+  <form name="contato" method="POST" action="/obrigado" data-netlify="true" netlify-honeypot="bot-field" id="contact-form">
     <input type="hidden" name="form-name" value="contato">
     <p class="hidden">
       <label>Não preencha este campo: <input name="bot-field"></label>
@@ -47,5 +47,16 @@
     <a href="/">Voltar para o ViuRS</a> ·
     <a href="/privacidade">Política de Privacidade</a>
   </footer>
+
+  <script>
+    document.getElementById('contact-form')?.addEventListener('submit', function() {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'contact_form_submit',
+        form_name: 'contato',
+        form_destination: '/obrigado'
+      });
+    });
+  </script>
 </body>
 </html>
