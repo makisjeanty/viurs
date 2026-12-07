@@ -1,0 +1,78 @@
+<!-- Cookie Banner + Consent Mode v2 + GTM (cole o conteúdo no layout ou antes de </body>) -->
+<div id="cookie-banner" style="display:none; position:fixed; bottom:0; left:0; right:0; background:#1a1a1a; color:#fff; padding:1rem 1.5rem; z-index:9999; font-family:system-ui,sans-serif; box-shadow:0 -2px 10px rgba(0,0,0,.2);">
+  <div style="max-width:900px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:1rem;">
+    <p style="margin:0; flex:1; min-width:250px; font-size:.95rem;">
+      Usamos cookies necessários para o site funcionar e, com seu consentimento, cookies de análise para melhorar o ViuRS.
+      <a href="/privacidade" style="color:#7dd3fc; text-decoration:underline;">Política de Privacidade</a>
+    </p>
+    <div style="display:flex; gap:.5rem; flex-wrap:wrap;">
+      <button id="cookie-reject" style="background:transparent; border:1px solid #fff; color:#fff; padding:.5rem 1rem; border-radius:4px; cursor:pointer;">Rejeitar não necessários</button>
+      <button id="cookie-accept" style="background:#0066cc; border:none; color:#fff; padding:.5rem 1rem; border-radius:4px; cursor:pointer;">Aceitar todos</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const banner = document.getElementById('cookie-banner');
+  const KEY = 'viurs_cookie_consent';
+  const GTM_ID = 'GTM-XXXXXXX'; // ← substitua pelo seu Container ID
+
+  window.dataLayer = window.dataLayer || [];
+
+  function gtag() { dataLayer.push(arguments); }
+  window.gtag = gtag;
+
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    analytics_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    functionality_storage: 'granted',
+    security_storage: 'granted',
+    wait_for_update: 500
+  });
+
+  function getConsent() {
+    try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
+  }
+
+  function loadGTM() {
+    if (document.getElementById('gtm-script') || !GTM_ID || GTM_ID.includes('XXXX')) return;
+    const s = document.createElement('script');
+    s.id = 'gtm-script';
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID;
+    document.head.appendChild(s);
+  }
+
+  function updateConsent(granted) {
+    const state = granted ? 'granted' : 'denied';
+    gtag('consent', 'update', {
+      ad_storage: state,
+      analytics_storage: state,
+      ad_user_data: state,
+      ad_personalization: state
+    });
+    dataLayer.push({ event: 'cookie_consent_update' });
+  }
+
+  function setConsent(analytics) {
+    localStorage.setItem(KEY, JSON.stringify({ analytics, date: new Date().toISOString() }));
+    banner.style.display = 'none';
+    loadGTM();
+    updateConsent(analytics);
+  }
+
+  const consent = getConsent();
+  if (!consent) {
+    banner.style.display = 'block';
+  } else {
+    loadGTM();
+    updateConsent(consent.analytics);
+  }
+
+  document.getElementById('cookie-accept').onclick = () => setConsent(true);
+  document.getElementById('cookie-reject').onclick = () => setConsent(false);
+})();
+</script>
