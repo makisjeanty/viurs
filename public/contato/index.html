@@ -9,10 +9,11 @@
     h1 { font-size: 1.85rem; }
     form { margin-top: 1.5rem; }
     label { display: block; margin: 0.8rem 0 0.3rem; font-weight: 500; }
-    input, textarea { width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 1rem; }
+    input, textarea { width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 1rem; box-sizing: border-box; }
     button { margin-top: 1rem; background: #0066cc; color: white; border: none; padding: 0.7rem 1.4rem; border-radius: 4px; cursor: pointer; font-size: 1rem; }
     button:hover { background: #0052a3; }
     a { color: #0066cc; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
@@ -22,7 +23,12 @@
 
   <p><strong>E-mail:</strong> <a href="mailto:contato@viurs.com.br">contato@viurs.com.br</a></p>
 
-  <form action="https://formspree.io/f/your-form-id" method="POST">
+  <form name="contato" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="contato">
+    <p class="hidden">
+      <label>Não preencha este campo: <input name="bot-field"></label>
+    </p>
+
     <label for="nome">Nome</label>
     <input type="text" id="nome" name="nome" required>
 
