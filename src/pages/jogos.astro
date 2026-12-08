@@ -35,9 +35,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             <span class="badge badge--outline">Carregando...</span>
             <span class="text-sm text-muted">Consultando agenda oficial...</span>
           </div>
-          <button type="button" id="games-refresh-btn" class="btn btn--secondary games-refresh-btn">
-            Atualizar agora
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="/classificacao" class="btn btn--ghost games-refresh-btn">
+              Ver tabela do Brasileirão e Gauchão →
+            </a>
+            <button type="button" id="games-refresh-btn" class="btn btn--secondary games-refresh-btn">
+              Atualizar agora
+            </button>
+          </div>
         </div>
       </div>
 

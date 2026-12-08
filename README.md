@@ -16,18 +16,18 @@ Portal regional do Rio Grande do Sul construído com **Astro 7** (saída estáti
 ## Features Implementadas
 
 ### 1. Conteúdo Editorial, Guias Evergreen e Imagens
-- **Guias do RS (`src/content/guias/` — 18 guias):** utilidade pública, impostos (IPVA RS, NFG, IPTU Porto Alegre e Caxias do Sul), mobilidade (Free Flow, Trensurb), trânsito (Detran-RS/CNH, CIN/IGP-RS), economia (Menor Preço Nota Gaúcha, Cesta Básica POA), defesa civil, turismo (Gramado/Canela, Vale dos Vinhedos, Cambará do Sul/Cânions, Litoral Norte) e cultura (Expointer, Feira do Livro, Feriados/20 de Setembro).
+- **Guias do RS (`src/content/guias/` — 23 guias):** utilidade pública (Defesa Civil, Concursos Públicos RS), impostos (IPVA RS, NFG, IPTU Porto Alegre, Canoas, Caxias do Sul e Pelotas), mobilidade (Free Flow, Trensurb, Aeroporto Salgado Filho e Rodoviária de Porto Alegre), trânsito (Detran-RS/CNH, CIN/IGP-RS), economia (Menor Preço Nota Gaúcha, Cesta Básica POA), turismo (Gramado/Canela, Vale dos Vinhedos, Cambará do Sul/Cânions, Litoral Norte) e cultura (Expointer, Feira do Livro, Feriados/20 de Setembro).
 - **Notícias e Análises (`src/content/noticias/` — 5 matérias):** rotas individuais em `src/pages/noticias/[slug].astro` com tempo de leitura, breadcrumb, notícias relacionadas e schema `NewsArticle`.
 - **Páginas de Serviço e Agenda:**
   - `src/pages/eventos.astro` + `src/data/eventos.json` (calendário Dez/2026–Mar/2027 com `ItemList`/`Event` JSON-LD).
   - `src/pages/ofertas.astro`, `src/pages/precos.astro` e `src/pages/grenal.astro`.
-- **Mídia Otimizada:** 23 capas editoriais WebP `1200×675` em `public/images/` (5 notícias + 18 guias — 100% das postagens).
+- **Mídia Otimizada:** 27 capas editoriais WebP `1200×675` em `public/images/` (5 notícias + 22 guias com capa).
 
-### 2. Jogos em Tempo Real (API-Football + Cache SQLite)
-- **Endpoint Proxy (`public/api/jogos.php`):** integra com `v3.football.api-sports.io` usando a chave armazenada fora de `public_html` (`data/secrets.php`).
-- **Cache Adaptativo e Proteção de Cota:** tabelas `sports_cache` (TTL de 2 min ao vivo, 5 min até 2h antes da partida, 30 min fora de horário) e `sports_quota` (teto diário configurável, padrão `90 req/dia`), além de filtro de janela ±7 dias.
-- **Filtro Regional:** separa automaticamente **Clubes do RS** (Gauchão e partidas de Grêmio, Inter, Juventude, Caxias, Ypiranga, São José, Brasil de Pelotas etc.) e **Destaques do Brasil**.
-- **Interface Dinâmica (`src/pages/jogos.astro` e `src/pages/index.astro`):** filtros de data (`Ontem`, `Hoje`, `Amanhã`), alternância de escopo, atualização manual e auto-refresh a cada 60s com partida ao vivo na aba visível.
+### 2. Jogos e Classificação em Tempo Real (API-Football + Cache SQLite)
+- **Jogos do Dia (`public/api/jogos.php` + `src/pages/jogos.astro`):** integra com `v3.football.api-sports.io` usando a chave armazenada fora de `public_html` (`data/secrets.php`), com cache adaptativo (2 min ao vivo, 5 min até 2h antes, 30 min padrão) e janela ±7 dias.
+- **Classificação (`public/api/classificacao.php` + `src/pages/classificacao.astro`):** tabelas oficiais do **Brasileirão Série A (`league=71`)** e **Campeonato Gaúcho (`league=477`)** com seleção transparente das temporadas **2022–2024** disponíveis no plano gratuito da API-Football, cache SQLite (24h para temporadas encerradas / 6h para correntes), destaque para clubes do RS, zonas de classificação/rebaixamento e histórico recente (`Últ. 5`).
+- **Proteção de Cota e Filtro Regional:** tabelas `sports_cache` e `sports_quota` (teto diário configurável, padrão `90 req/dia`), separando automaticamente **Clubes do RS** (Gauchão e partidas/posições de Grêmio, Inter, Juventude, Caxias, Ypiranga, São José, Brasil de Pelotas etc.) e **Destaques do Brasil**.
+- **Interface Dinâmica (`src/pages/jogos.astro`, `src/pages/classificacao.astro` e `src/pages/index.astro`):** filtros de data (`Ontem`, `Hoje`, `Amanhã`), alternância de campeonato/escopo, atualização manual controlada e auto-refresh a cada 60s com partida ao vivo na aba visível.
 
 ### 3. Captura de Leads (Newsletter) e Formulário de Contato
 - **Newsletter (`src/components/NewsletterBox.astro` + `public/api/newsletter.php`):** integrado na Home, Guias e Notícias; grava em `newsletter_subscribers` com consentimento LGPD datado, cidade opcional no RS, origem, `unsubscribe_token`, honeypot anti-spam e rate limit por hash SHA-256 do IP.

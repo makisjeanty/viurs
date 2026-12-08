@@ -168,9 +168,12 @@ const sections = [
     <div class="container">
       <div class="section-header">
         <span class="section-header__eyebrow">⚽ JOGOS DE HOJE</span>
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between flex-wrap gap-3">
           <h2 class="section-header__title" id="games-heading">Agenda do futebol em tempo real</h2>
-          <a href="/jogos" class="btn btn--ghost">Ver todos →</a>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="/classificacao" class="btn btn--ghost">Classificação →</a>
+            <a href="/jogos" class="btn btn--ghost">Ver todos →</a>
+          </div>
         </div>
       </div>
       <div id="home-games-container" class="grid grid--2">
