@@ -5,6 +5,7 @@ category: "Esporte & Cultura"
 updatedAt: "2026-12-07"
 author: "Redação ViuRS"
 featured: false
+image: "/images/guias/feira-do-livro-porto-alegre-guia.webp"
 officialSources:
   - label: "Feira do Livro de Porto Alegre — Portal Oficial"
     url: "https://feiradolivro-poa.com.br"

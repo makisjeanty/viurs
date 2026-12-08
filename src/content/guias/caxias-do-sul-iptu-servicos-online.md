@@ -5,6 +5,7 @@ category: "Economia & Impostos"
 updatedAt: "2026-12-07"
 author: "Redação ViuRS"
 featured: false
+image: "/images/guias/caxias-do-sul-iptu-servicos-online.webp"
 officialSources:
   - label: "Prefeitura Municipal de Caxias do Sul"
     url: "https://caxias.rs.gov.br"

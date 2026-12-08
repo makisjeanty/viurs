@@ -5,6 +5,7 @@ category: "Turismo no RS"
 updatedAt: "2026-12-07"
 author: "Redação ViuRS"
 featured: false
+image: "/images/guias/litoral-norte-rs-praias-freeway-guia.webp"
 officialSources:
   - label: "Corpo de Bombeiros Militar do RS (CBMRS) — Operação Verão"
     url: "https://cbm.rs.gov.br"

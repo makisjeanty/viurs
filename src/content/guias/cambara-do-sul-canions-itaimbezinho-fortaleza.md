@@ -5,6 +5,7 @@ category: "Turismo no RS"
 updatedAt: "2026-12-07"
 author: "Redação ViuRS"
 featured: true
+image: "/images/guias/cambara-do-sul-canions-itaimbezinho-fortaleza.webp"
 officialSources:
   - label: "ICMBio — Parques Nacionais de Aparados da Serra e Serra Geral"
     url: "https://www.gov.br/icmbio"

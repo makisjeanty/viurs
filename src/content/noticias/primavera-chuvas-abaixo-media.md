@@ -3,6 +3,7 @@ title: "Primavera começa com previsão de chuvas abaixo da média no RS"
 date: "2026-08-26"
 summary: "Meteorologistas alertam para possível estiagem na metade sul do estado durante setembro e outubro, enquanto a Serra Gaúcha deve ter temperaturas mais amenas que o habitual."
 category: "Clima"
+image: "/images/noticias/primavera-chuvas-abaixo-media.webp"
 author: "Redação ViuRS"
 ---
 

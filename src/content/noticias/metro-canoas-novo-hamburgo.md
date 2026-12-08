@@ -3,6 +3,7 @@ title: "Nova linha de metrô conectará Canoas a Novo Hamburgo até 2028"
 date: "2026-08-27"
 summary: "Governo do Estado confirma investimento de R$ 3,2 bilhões para expandir o sistema metroviário da Região Metropolitana, com previsão de 12 novas estações."
 category: "Comunidade"
+image: "/images/noticias/metro-canoas-novo-hamburgo.webp"
 author: "Redação ViuRS"
 ---
 

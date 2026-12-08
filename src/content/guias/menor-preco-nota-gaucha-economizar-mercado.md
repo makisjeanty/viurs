@@ -5,6 +5,7 @@ category: "Economia & Impostos"
 updatedAt: "2026-12-07"
 author: "Redação ViuRS"
 featured: false
+image: "/images/guias/menor-preco-nota-gaucha-economizar-mercado.webp"
 officialSources:
   - label: "Portal Oficial da Nota Fiscal Gaúcha / Menor Preço"
     url: "https://nfg.sefaz.rs.gov.br"

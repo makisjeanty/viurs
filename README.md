@@ -21,7 +21,7 @@ Portal regional do Rio Grande do Sul construído com **Astro 7** (saída estáti
 - **Páginas de Serviço e Agenda:**
   - `src/pages/eventos.astro` + `src/data/eventos.json` (calendário Dez/2026–Mar/2027 com `ItemList`/`Event` JSON-LD).
   - `src/pages/ofertas.astro`, `src/pages/precos.astro` e `src/pages/grenal.astro`.
-- **Mídia Otimizada:** 14 capas editoriais WebP `1200×675` em `public/images/` (2 notícias + 12 guias; 9 capas restantes pendentes de geração por cota da ferramenta).
+- **Mídia Otimizada:** 23 capas editoriais WebP `1200×675` em `public/images/` (5 notícias + 18 guias — 100% das postagens).
 
 ### 2. Jogos em Tempo Real (API-Football + Cache SQLite)
 - **Endpoint Proxy (`public/api/jogos.php`):** integra com `v3.football.api-sports.io` usando a chave armazenada fora de `public_html` (`data/secrets.php`).

@@ -3,6 +3,7 @@ title: "RS ultrapassa marca de 500 mil empregos gerados em 2026"
 date: "2026-08-28"
 summary: "O Rio Grande do Sul alcançou um marco histórico na geração de empregos formais, com destaque para os setores de tecnologia e agroindústria que lideram a recuperação econômica do estado."
 category: "Economia"
+image: "/images/noticias/rs-500-mil-empregos-2026.webp"
 author: "Redação ViuRS"
 ---
 

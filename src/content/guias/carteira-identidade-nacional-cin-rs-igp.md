@@ -5,6 +5,7 @@ category: "Utilidade Pública"
 updatedAt: "2026-12-07"
 author: "Redação ViuRS"
 featured: true
+image: "/images/guias/carteira-identidade-nacional-cin-rs-igp.webp"
 officialSources:
   - label: "Portal de Serviços do Governo do RS (rs.gov.br)"
     url: "https://rs.gov.br"
