@@ -20,9 +20,9 @@ interface Props {
 
 const { totalJogos, vitoriasGremio, vitoriasInter, empates, golsGremio, golsInter, ultimosJogos } = Astro.props;
 
-const gremioPerc = Math.round((vitoriasGremio / totalJogos) * 100);
-const interPerc = Math.round((vitoriasInter / totalJogos) * 100);
-const empatePerc = Math.round((empates / totalJogos) * 100);
+const gremioPerc = totalJogos > 0 ? Math.round((vitoriasGremio / totalJogos) * 100) : 0;
+const interPerc = totalJogos > 0 ? Math.round((vitoriasInter / totalJogos) * 100) : 0;
+const empatePerc = totalJogos > 0 ? Math.round((empates / totalJogos) * 100) : 0;
 ---
 
 <div class="grenal">

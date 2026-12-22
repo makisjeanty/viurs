@@ -29,6 +29,10 @@ const { categorias, mercados, produtos } = precosData;
         ))}
       </div>
 
+      {produtos.length === 0 && (
+        <p class="text-sm text-muted">Comparação de preços em atualização. Volte em breve.</p>
+      )}
+
       <!-- Tables por categoria -->
       <div class="prices-tables animate-in animate-in--delay-2">
         {categorias.map(cat => {

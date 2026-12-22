@@ -44,11 +44,21 @@ ErrorDocument 404 /404.html
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
-  # Cache imutável para assets compilados pelo Astro e fontes/imagens
-  <FilesMatch "\.(css|js|mjs|svg|jpg|jpeg|png|webp|avif|ico|woff2)$">
-    Header set Cache-Control "public, max-age=31536000, immutable"
+  # Arquivos públicos com nome fixo (imagens, og-image, favicon): cache curto,
+  # para uma troca de arquivo aparecer em dias, não em um ano.
+  <FilesMatch "\.(svg|jpg|jpeg|png|webp|avif|ico)$">
+    Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
+  <FilesMatch "\.(css|js|mjs|woff2)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+
+  # Cache imutável só para assets compilados pelo Astro (nomes com hash em /_astro/)
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
 
   # Revalidação frequente para HTML, XML, TXT
   <FilesMatch "\.(html|xml|txt)$">
@@ -62,13 +72,13 @@ ErrorDocument 404 /404.html
   ExpiresByType text/html "access plus 5 minutes"
   ExpiresByType application/xml "access plus 5 minutes"
   ExpiresByType text/plain "access plus 5 minutes"
-  ExpiresByType text/css "access plus 1 year"
-  ExpiresByType application/javascript "access plus 1 year"
-  ExpiresByType image/svg+xml "access plus 1 year"
-  ExpiresByType image/jpeg "access plus 1 year"
-  ExpiresByType image/png "access plus 1 year"
-  ExpiresByType image/webp "access plus 1 year"
-  ExpiresByType image/avif "access plus 1 year"
-  ExpiresByType image/x-icon "access plus 1 year"
-  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/svg+xml "access plus 7 days"
+  ExpiresByType image/jpeg "access plus 7 days"
+  ExpiresByType image/png "access plus 7 days"
+  ExpiresByType image/webp "access plus 7 days"
+  ExpiresByType image/avif "access plus 7 days"
+  ExpiresByType image/x-icon "access plus 7 days"
+  ExpiresByType font/woff2 "access plus 30 days"
 </IfModule>
