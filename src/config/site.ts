@@ -4,6 +4,7 @@ export const SITE_CONFIG = {
   description:
     'Portal regional do Rio Grande do Sul — Notícias, jogos, Gre-Nal, eventos, ofertas e comparação de preços.',
   url: (import.meta.env.PUBLIC_SITE_URL || 'https://viurs.com.br').replace(/\/$/, ''),
+  facebookUrl: 'https://www.facebook.com/profile.php?id=61597542246487',
   contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL || 'contato@viurs.com.br',
   adsenseClient: (import.meta.env.PUBLIC_ADSENSE_CLIENT || '').trim(),
   adsenseSlots: {

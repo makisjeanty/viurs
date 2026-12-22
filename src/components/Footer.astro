@@ -1,4 +1,6 @@
 ---
+import { SITE_CONFIG } from '../config/site';
+
 const currentYear = new Date().getFullYear();
 ---
 
@@ -13,6 +15,9 @@ const currentYear = new Date().getFullYear();
         <p class="footer__tagline">O Rio Grande em um só lugar.</p>
         <p class="footer__description">
           Portal regional com notícias, jogos, eventos, ofertas e comparação de preços do Rio Grande do Sul.
+        </p>
+        <p class="footer__social">
+          <a href={SITE_CONFIG.facebookUrl} target="_blank" rel="noopener noreferrer">Siga o ViuRS no Facebook</a>
         </p>
       </div>
 
@@ -103,6 +108,21 @@ const currentYear = new Date().getFullYear();
     color: rgba(255, 255, 255, 0.6);
     line-height: var(--leading-normal);
     max-width: 300px;
+  }
+
+  .footer__social {
+    font-size: var(--text-sm);
+    margin-top: var(--space-4);
+  }
+
+  .footer__social a {
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .footer__social a:hover {
+    color: var(--color-primary-light);
   }
 
   .footer__heading {

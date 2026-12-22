@@ -9,7 +9,8 @@ dist/
 *.sqlite-wal
 *.sqlite-shm
 database/secrets.php
-data/
+# Só a pasta data/ da raiz; src/data/*.json são dados editoriais versionados
+/data/
 *.bak
 *.old
 *.tmp

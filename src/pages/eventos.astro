@@ -5,9 +5,13 @@ import { SITE_CONFIG } from '../config/site';
 
 import eventosData from '../data/eventos.json';
 
-const tipos = ['Todos', ...new Set(eventosData.map(e => e.tipo))];
+// Não exibir eventos já encerrados (data final, ou inicial se não houver fim, anterior a hoje).
+const hoje = new Date().toISOString().slice(0, 10);
+const eventosVigentes = eventosData.filter(e => (e.dataFim || e.data) >= hoje);
 
-const eventosSorted = [...eventosData].sort(
+const tipos = ['Todos', ...new Set(eventosVigentes.map(e => e.tipo))];
+
+const eventosSorted = [...eventosVigentes].sort(
   (a, b) => new Date(a.data).getTime() - new Date(b.data).getTime()
 );
 
@@ -65,6 +69,10 @@ const eventosJsonLd = {
           </button>
         ))}
       </div>
+
+      {eventosSorted.length === 0 && (
+        <p class="text-sm text-muted">Nenhum evento programado no momento. Volte em breve para a agenda atualizada do RS.</p>
+      )}
 
       <!-- Events list -->
       <div class="events-list" id="events-list">

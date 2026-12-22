@@ -4,10 +4,14 @@ import OfferCard from '../components/OfferCard.astro';
 
 import ofertasData from '../data/ofertas.json';
 
-const mercados = ['Todos', ...new Set(ofertasData.map(o => o.mercado))];
+// Não exibir ofertas vencidas (validade anterior a hoje).
+const hoje = new Date().toISOString().slice(0, 10);
+const ofertasVigentes = ofertasData.filter(o => !o.validade || o.validade >= hoje);
 
-const ofertasDestaque = ofertasData.filter(o => o.destaque);
-const ofertasResto = ofertasData.filter(o => !o.destaque);
+const mercados = ['Todos', ...new Set(ofertasVigentes.map(o => o.mercado))];
+
+const ofertasDestaque = ofertasVigentes.filter(o => o.destaque);
+const ofertasResto = ofertasVigentes.filter(o => !o.destaque);
 ---
 
 <BaseLayout
@@ -34,10 +38,16 @@ const ofertasResto = ofertasData.filter(o => !o.destaque);
         ))}
       </div>
 
+      {ofertasVigentes.length === 0 && (
+        <p class="text-sm text-muted">Nenhuma oferta vigente no momento. Volte em breve para as promoções atualizadas dos mercados gaúchos.</p>
+      )}
+
       <!-- Destaques -->
-      <h2 class="offers-section-title animate-in animate-in--delay-2">
-        <span class="badge badge--gold">⭐ Destaques</span>
-      </h2>
+      {ofertasDestaque.length > 0 && (
+        <h2 class="offers-section-title animate-in animate-in--delay-2">
+          <span class="badge badge--gold">⭐ Destaques</span>
+        </h2>
+      )}
       <div class="grid grid--3 mb-8" id="offers-grid-destaque">
         {ofertasDestaque.map((oferta, i) => (
           <div class={`animate-in animate-in--delay-${Math.min(i + 2, 5)}`} data-mercado={oferta.mercado}>

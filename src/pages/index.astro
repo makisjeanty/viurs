@@ -20,7 +20,8 @@ const guiasDestaque = (await getCollection('guias'))
   })
   .slice(0, 3);
 
-const eventosProgramados = eventosData.length;
+const hoje = new Date().toISOString().slice(0, 10);
+const eventosProgramados = eventosData.filter(e => (e.dataFim || e.data) >= hoje).length;
 const showInlineAd =
   Boolean(SITE_CONFIG.adsenseClient && SITE_CONFIG.adsenseSlots.inline) ||
   SITE_CONFIG.showAdPlaceholders;
